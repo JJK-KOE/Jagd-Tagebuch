@@ -3,14 +3,15 @@
 //
 //  Ablauf Erfassen:
 //   1. Auswahl je Reviertyp: Hochwild → „Mit / Ohne Wildmarke“,
-//      Niederwild → „Ansitz / Treibjagd“
-//   2. Einzelerfassung (ein Stück) oder Sammelerfassung (Treibjagd:
+//      Niederwild → „Einzeljagd / Gesellschaftsjagd“, danach die Jagdart
+//      (Ansitz, Baujagd, Fallwild bzw. Treibjagd, Krähentag, Taubentag, Raubwildtag)
+//   2. Einzelerfassung (ein Stück) oder Sammelerfassung (Gesellschaftsjagd:
 //      Stückzahl je Wildart; Schalenwild als Zeilen mit Geschlecht/AK/Anzahl).
 //      Wildmarken nur im Hochwildrevier.
 // ═══════════════════════════════════════════════════════════════
 import {
   REVIERTYPEN, GESCHLECHTER, ALTERSKLASSEN,
-  braucheMarke, wildartGruppen, wildartenListe,
+  braucheMarke, wildartGruppen, wildartenListe, personBezeichnung,
 } from './config.js';
 import {
   zustand, aktuellesProjekt, eintragAnlegen, eintraegeAnlegen, eintragAendern, eintragLoeschen,
@@ -21,7 +22,8 @@ import { $, esc, heute, eindeutig, optionenHTML, zeigeMeldung, icon } from './ob
 const OPT = ' <span class="opt">optional</span>';
 
 const EINZEL_FELDER = ['wildart', 'marke', 'geschlecht', 'gewicht', 'ak', 'revier', 'erleger', 'datum', 'anmerkung'];
-let modus = null;          // gewählte Erfassungsart, z. B. "mitMarke" oder "treibjagd"
+let modus = null;          // gewählte Erfassungsart, z. B. "mitMarke" oder "gesellschaftsjagd"
+let jagdart = null;        // zweite Auswahl (nur Niederwild), z. B. "Ansitz" oder "Krähentag"
 let fotoBase64 = null;     // Foto im Erfassen-Formular (verkleinert)
 let bearbeiteDocId = null; // Eintrag, der gerade im Bearbeiten-Fenster offen ist
 let zaehler = {};          // Treibjagd: { Feldhase: 12, … }
@@ -59,6 +61,10 @@ export function formularEinrichten() {
   $('modus-wahl').addEventListener('click', ev => {
     const btn = ev.target.closest('[data-modus]');
     if (btn) modusSetzen(btn.dataset.modus);
+  });
+  $('art-wahl').addEventListener('click', ev => {
+    const btn = ev.target.closest('[data-art]');
+    if (btn) jagdartSetzen(btn.dataset.art);
   });
   $('btn-speichern').addEventListener('click', speichern);
   $('photo-input').addEventListener('change', fotoGewaehlt);
@@ -116,12 +122,28 @@ export function formularFuerProjekt() {
 }
 
 function modusSetzen(neu) {
+  const gewechselt = neu !== modus;
   modus = neu;
   document.querySelectorAll('#modus-wahl .seg-btn')
     .forEach(b => b.classList.toggle('active', b.dataset.modus === modus));
-  $('erfassen-form').hidden = !modus;
-  $('modus-hinweis').hidden = !!modus;
-  if (!modus) return;
+
+  // Zweite Auswahl (Jagdart), falls der Modus eine hat
+  const arten = modus ? modusInfo().arten : null;
+  $('grp-art').hidden = !arten;
+  if (arten) {
+    if (gewechselt || !arten.includes(jagdart)) jagdart = null;
+    $('art-wahl').dataset.anzahl = arten.length;
+    $('art-wahl').innerHTML = arten
+      .map(a => `<button type="button" class="seg-btn${a === jagdart ? ' active' : ''}" data-art="${esc(a)}">${esc(a)}</button>`).join('');
+  } else {
+    jagdart = modus ? (modusInfo().jagdart || null) : null;
+  }
+
+  const bereit = !!modus && (!arten || !!jagdart);
+  $('erfassen-form').hidden = !bereit;
+  $('modus-hinweis').hidden = bereit;
+  $('modus-hinweis').textContent = modus ? 'Bitte die Jagdart auswählen.' : 'Bitte oben auswählen, um einen Eintrag zu erfassen.';
+  if (!bereit) return;
 
   const sammel = !!modusInfo().sammel;
   $('bereich-einzel').hidden = sammel;
@@ -129,7 +151,8 @@ function modusSetzen(neu) {
   $('erfassen-form').classList.toggle('treibjagd', sammel);
   $('grp-erleger').hidden = sammel;
   $('foto-label').innerHTML = (sammel ? 'Streckenfoto' : 'Foto') + OPT;
-  $('btn-speichern').textContent = sammel ? 'Treibjagd speichern' : 'Eintrag speichern';
+  $('btn-speichern').textContent = sammel ? `${jagdart} speichern` : 'Eintrag speichern';
+  $('erleger-label').textContent = `${personBezeichnung(jagdart)} (Vor- und Nachname)`;
 
   if (sammel) {
     zaehler = {};
@@ -141,6 +164,13 @@ function modusSetzen(neu) {
     if (wildartenListe(typ(), modus).includes(bisher)) $('wildart').value = bisher;
     felderAnpassen('');
   }
+}
+
+function jagdartSetzen(art) {
+  jagdart = art;
+  document.querySelectorAll('#art-wahl .seg-btn')
+    .forEach(b => b.classList.toggle('active', b.dataset.art === jagdart));
+  modusSetzen(modus);
 }
 
 // Felder je Wildart ein-/ausblenden:
@@ -162,7 +192,7 @@ function felderAnpassen(p) {
 
 // ── Prüfung (gemeinsam für Erfassen, Treibjagd und Bearbeiten) ─────
 // Gibt eine Fehlermeldung zurück oder null, wenn alles passt
-function pruefe(d, eigeneDocId, { erlegerPflicht = true, treibjagd = false } = {}) {
+function pruefe(d, eigeneDocId, { erlegerPflicht = true, treibjagd = false, person = 'Erleger' } = {}) {
   if (!d.wildart) return 'Bitte Wildart auswählen.';
   // Treibjagd: Schalenwild immer mit Geschlecht und Altersklasse
   if (treibjagd && braucheMarke(d.wildart)) {
@@ -177,7 +207,7 @@ function pruefe(d, eigeneDocId, { erlegerPflicht = true, treibjagd = false } = {
     if (!d.ak) return `${d.wildart} ${d.marke}: Bitte Altersklasse auswählen.`;
   }
   if (!d.revier) return 'Bitte Revier auswählen.';
-  if (erlegerPflicht && !d.erleger) return 'Bitte Erleger eingeben.';
+  if (erlegerPflicht && !d.erleger) return `Bitte ${person} eingeben.`;
   if (!d.datum) return 'Bitte Datum eingeben.';
   if (d.anzahl !== undefined && !(d.anzahl >= 1)) return 'Stückzahl muss mindestens 1 sein.';
   if (d.marke && zustand.eintraege.some(e => e.marke === d.marke && e._docId !== eigeneDocId)) {
@@ -188,7 +218,7 @@ function pruefe(d, eigeneDocId, { erlegerPflicht = true, treibjagd = false } = {
 
 // ── Erfassen ────────────────────────────────────────────────────
 async function speichern() {
-  if (!modus) return zeigeMeldung('error', 'Bitte zuerst die Art der Erfassung wählen.');
+  if (!modus || (modusInfo().arten && !jagdart)) return zeigeMeldung('error', 'Bitte zuerst die Art der Erfassung wählen.');
   const sammel = !!modusInfo().sammel;
   let neu;
   try {
@@ -204,7 +234,7 @@ async function speichern() {
     else await eintraegeAnlegen(neu);
     const n = neu.reduce((s, e) => s + e.anzahl, 0);
     formularLeeren();
-    zeigeMeldung('success', sammel ? `Treibjagd gespeichert (${n} Stück)` : 'Eintrag gespeichert');
+    zeigeMeldung('success', sammel ? `${jagdart} gespeichert (${n} Stück)` : 'Eintrag gespeichert');
   } catch (e) {
     console.error(e);
     zeigeMeldung('error', 'Fehler: ' + e.message);
@@ -216,9 +246,8 @@ async function speichern() {
 function einzelLesen() {
   const d = {};
   EINZEL_FELDER.forEach(f => (d[f] = ($(f).value || '').trim()));
-  const fehler = pruefe(d, null);
+  const fehler = pruefe(d, null, { person: personBezeichnung(jagdart) });
   if (fehler) throw new Error(fehler);
-  const jagdart = modusInfo().jagdart;
   return { id: Date.now(), ...d, anzahl: 1, ...(jagdart ? { jagdart } : {}), photo: fotoBase64 || null };
 }
 
@@ -234,7 +263,8 @@ function treibjagdLesen() {
   const basis = Date.now();
   const treibjagdId = 'tj_' + basis;
   const liste = [];
-  const gemeinsam = { jagdart: 'Treibjagd', treibjagdId, revier: kopf.revier, datum: kopf.datum };
+  // treibjagdId hält alle Einträge einer Gesellschaftsjagd zusammen (Name aus v2 beibehalten)
+  const gemeinsam = { jagdart, treibjagdId, revier: kopf.revier, datum: kopf.datum };
 
   // Stückzahl je Wildart
   Object.entries(zaehler).filter(([, n]) => n > 0).forEach(([wildart, n]) => {
@@ -366,13 +396,14 @@ export function bearbeitenOeffnen(docId) {
   EINZEL_FELDER.forEach(f => ($('edit-' + f).value = e[f] ?? ''));
   $('edit-anzahl').value = e.anzahl || 1;
 
-  const sammelposten = e.jagdart === 'Treibjagd' && !markePflicht(e.wildart);
+  const sammelposten = !!e.treibjagdId && !markePflicht(e.wildart);
+  const person = personBezeichnung(e.jagdart);
   $('edit-grp-anzahl').hidden = !sammelposten;
-  $('edit-lbl-erleger').innerHTML = sammelposten ? 'Erleger' + OPT : 'Erleger';
+  $('edit-lbl-erleger').innerHTML = sammelposten ? person + OPT : person;
   $('edit-info').textContent = e.jagdart || '';
   $('edit-info').hidden = !e.jagdart;
   felderAnpassen('edit-');
-  if (e.jagdart === 'Treibjagd' && braucheMarke(e.wildart)) {
+  if (e.treibjagdId && braucheMarke(e.wildart)) {
     $('edit-lbl-geschlecht').textContent = 'Geschlecht';
     $('edit-lbl-ak').textContent = 'Altersklasse (AK)';
   }
@@ -391,7 +422,8 @@ async function aenderungenSpeichern() {
   EINZEL_FELDER.forEach(f => (d[f] = ($('edit-' + f).value || '').trim()));
   const sammelposten = !$('edit-grp-anzahl').hidden;
   d.anzahl = sammelposten ? parseInt($('edit-anzahl').value, 10) : (e?.anzahl || 1);
-  const fehler = pruefe(d, bearbeiteDocId, { erlegerPflicht: !sammelposten, treibjagd: e?.jagdart === 'Treibjagd' });
+  const fehler = pruefe(d, bearbeiteDocId,
+    { erlegerPflicht: !sammelposten, treibjagd: !!e?.treibjagdId, person: personBezeichnung(e?.jagdart) });
   if (fehler) return alert(fehler);
 
   const btn = $('btn-aenderungen-speichern');

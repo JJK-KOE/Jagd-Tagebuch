@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════
 //  STATISTIK – Gesamtstrecke, Wildart × Revier, Jagdart und pro Erleger
-//  Gezählt wird in Stück (Treibjagd-Sammelposten zählen mit ihrer Stückzahl).
+//  Gezählt wird in Stück (Sammelposten einer Gesellschaftsjagd zählen mit ihrer Stückzahl).
 // ═══════════════════════════════════════════════════════════════
 import { zustand } from './daten.js';
 import { eintraegeDerSaison } from './saison.js';
 import { anzahl, wildgruppe } from './strecke.js';
-import { $, esc, eindeutig, heute } from './oberflaeche.js';
+import { $, esc, eindeutig } from './oberflaeche.js';
 
 const summe = liste => liste.reduce((s, e) => s + anzahl(e), 0);
 
@@ -62,18 +62,15 @@ export function statistikZeichnen() {
   }).sort((a, b) => b.n - a.n).map(x => block(esc(x.name), x.n, x.html)).join('');
 
   const jagdarten = zaehle(eintraege, 'jagdart');
-  const treibjagden = new Set(eintraege.map(e => e.treibjagdId).filter(Boolean)).size;
+  const gesellschaftsjagden = new Set(eintraege.map(e => e.treibjagdId).filter(Boolean)).size;
   const nachGruppe = g => summe(eintraege.filter(e => wildgruppe(e.wildart) === g));
-  const grenze = new Date(); grenze.setDate(grenze.getDate() - 30);
-  const letzte30 = summe(eintraege.filter(e => e.datum && e.datum >= grenze.toISOString().split('T')[0] && e.datum <= heute()));
 
   const kacheln = [
     kachel(`Gesamtstrecke ${esc(zustand.saison)}`, summe(eintraege), ' stat-card-haupt'),
     kachel('Schalenwild', nachGruppe('schalen')),
     kachel('Raubwild', nachGruppe('raub')),
     nachGruppe('nieder') ? kachel('Niederwild', nachGruppe('nieder')) : '',
-    kachel('Letzte 30 Tage', letzte30),
-    treibjagden ? kachel('Treibjagden', treibjagden) : '',
+    gesellschaftsjagden ? kachel('Gesellschaftsjagden', gesellschaftsjagden) : '',
   ].filter(Boolean);
 
   el.innerHTML = `

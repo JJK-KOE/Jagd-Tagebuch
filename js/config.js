@@ -59,8 +59,10 @@ export const REVIERTYPEN = {
   niederwild: {
     name: 'Niederwildrevier',
     modi: {
-      ansitz: { name: 'Ansitz', jagdart: 'Ansitz' },
-      treibjagd: { name: 'Treibjagd', jagdart: 'Treibjagd', sammel: true },
+      // arten: zweite Auswahl; der gewählte Wert wird als „jagdart“ gespeichert.
+      // Ältere Einträge mit „Ansitz“ / „Treibjagd“ passen weiterhin dazu.
+      einzeljagd: { name: 'Einzeljagd', arten: ['Ansitz', 'Baujagd', 'Fallwild'] },
+      gesellschaftsjagd: { name: 'Gesellschaftsjagd', arten: ['Treibjagd', 'Krähentag', 'Taubentag', 'Raubwildtag'], sammel: true },
     },
     gruppen: {
       'Schalenwild': ['Rehwild', 'Schwarzwild', 'Damwild'],
@@ -85,6 +87,10 @@ export function wildartGruppen(typ, modus) {
   return alle;
 }
 export const wildartenListe = (typ, modus) => Object.values(wildartGruppen(typ, modus)).flat();
+
+// Bei diesen Jagdarten heißt das Feld „Erleger“ stattdessen „Finder“
+export const FINDER_JAGDARTEN = ['Fallwild'];
+export const personBezeichnung = jagdart => FINDER_JAGDARTEN.includes(jagdart) ? 'Finder' : 'Erleger';
 
 // Auswahlwerte
 export const GESCHLECHTER = ['Männlich', 'Weiblich'];

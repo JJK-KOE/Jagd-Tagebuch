@@ -5,13 +5,19 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (gr
 
 ## [2.1.0] – noch nicht veröffentlicht (Beta)
 
+### Neu: Jagdarten im Niederwildrevier
+- „Ansitz“ heißt jetzt **Einzeljagd** mit Auswahl *Ansitz, Baujagd, Fallwild*.
+- „Treibjagd“ heißt jetzt **Gesellschaftsjagd** mit Auswahl *Treibjagd, Krähentag, Taubentag, Raubwildtag* – alle als Sammelerfassung mit gemeinsamer Karte in der Strecke.
+- Bei Fallwild heißt das Feld „Erleger“ **„Finder“** (Pflicht wie bisher).
+- Gespeichert wird die gewählte Jagdart (z. B. „Krähentag“); bestehende Einträge „Ansitz“/„Treibjagd“ bleiben unverändert gültig.
+
 ### Neues Design
 - Eigenes Erscheinungsbild „Jagdbuch“: Tannengrün als Hauptfarbe, Orange nur als Akzent, warmer Papierton; Regeln in [`DESIGN.md`](DESIGN.md).
 - Kompakter grüner Kopf mit Fährten-Zeichen; Projekt und Saison in einer Zeile, Sync-Status als Punkt.
 - Navigation unten am Bildschirm mit Symbolen – mit dem Daumen erreichbar.
 - Einheitliche Linien-Symbole statt Emojis.
 - Strecke: farbige Markierung je Wildgruppe (Schalenwild, Raubwild, Niederwild), Revier und Erleger in einer Zeile, Filter als wischbare Leiste.
-- Statistik: Kennzahl-Kacheln (Gesamt, Schalenwild, Raubwild, Niederwild, letzte 30 Tage, Treibjagden); Balken vergleichbar skaliert.
+- Statistik: Kennzahl-Kacheln (Gesamt, Schalenwild, Raubwild, Niederwild, Gesellschaftsjagden); Balken vergleichbar skaliert.
 - Neuer Anmeldebildschirm; Feldnamen in normaler Schreibweise, „optional“ klein dahinter.
 - Dunkelmodus in Grünschwarz.
 

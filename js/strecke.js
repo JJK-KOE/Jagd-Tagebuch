@@ -1,11 +1,11 @@
 // ═══════════════════════════════════════════════════════════════
 //  STRECKE – Liste der Abschüsse der gewählten Saison mit Filtern
-//  Einträge einer Treibjagd werden zu einer Karte zusammengefasst.
+//  Einträge einer Gesellschaftsjagd werden zu einer Karte zusammengefasst.
 // ═══════════════════════════════════════════════════════════════
 import { zustand } from './daten.js';
 import { eintraegeDerSaison } from './saison.js';
 import { $, esc, datumDE, eindeutig, optionenHTML, fotoAnzeigen, icon } from './oberflaeche.js';
-import { braucheMarke, REVIERTYPEN } from './config.js';
+import { braucheMarke, REVIERTYPEN, personBezeichnung } from './config.js';
 import { bearbeitenOeffnen } from './formular.js';
 
 const FILTER = [
@@ -92,7 +92,7 @@ function pillsHTML(e) {
 const ortZeile = e => (e.revier || e.erleger) ? `
       <div class="list-zeile">
         ${e.revier ? `<span>${icon('ort')}${esc(e.revier)}</span>` : ''}
-        ${e.erleger ? `<span>${icon('person')}${esc(e.erleger)}</span>` : ''}
+        ${e.erleger ? `<span title="${personBezeichnung(e.jagdart)}">${icon('person')}${personBezeichnung(e.jagdart) === 'Finder' ? 'Finder: ' : ''}${esc(e.erleger)}</span>` : ''}
       </div>` : '';
 
 function eintragHTML(e) {
@@ -129,7 +129,7 @@ function treibjagdHTML(teile) {
   return `
     <article class="list-item treibjagd-karte">
       <div class="list-top">
-        <h3 class="list-wildart">Treibjagd</h3>
+        <h3 class="list-wildart">${esc(k.jagdart || 'Gesellschaftsjagd')}</h3>
         <span class="list-date">${datumDE(k.datum)}</span>
       </div>
       <div class="list-zeile">
