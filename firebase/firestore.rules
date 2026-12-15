@@ -2,25 +2,49 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Projekte des angemeldeten Nutzers aus users/{email}
+    // ── Helfer ────────────────────────────────────────────────
+    function nutzer() {
+      return get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data;
+    }
     function projekte() {
-      return get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data.projekte;
+      return nutzer().get('projekte', []);
     }
     function darf(projekt) {
       return request.auth != null && projekt in projekte();
     }
-
-    // Freischaltungen: jeder darf nur seine eigene lesen, ändern nur in der Konsole
-    match /users/{email} {
-      allow read: if request.auth != null && request.auth.token.email.lower() == email;
+    function istAdmin() {
+      return request.auth != null && nutzer().get('rolle', '') == 'admin';
     }
 
-    // Kavelstorf (bisherige Sammlungen)
+    // ── Freischaltungen (users/{email}) ───────────────────────
+    // Jeder liest nur seine eigene; Admins lesen alle.
+    // Admins dürfen nur das Feld "projekte" setzen – die Rolle "admin"
+    // wird ausschließlich in der Firebase-Konsole vergeben.
+    match /users/{email} {
+      allow read: if request.auth != null &&
+                  (request.auth.token.email.lower() == email || istAdmin());
+      allow create: if istAdmin() && request.resource.data.keys().hasOnly(['projekte']);
+      allow update: if istAdmin() &&
+                    request.resource.data.diff(resource.data).affectedKeys().hasOnly(['projekte']);
+    }
+
+    // ── Projekt-Einstellungen (projekte/{kennung}) ────────────
+    match /projekte/{kennung} {
+      allow read: if istAdmin() || darf(kennung);
+      allow write: if istAdmin();
+    }
+
+    // ── Daten: feste Projekte (seit v1, Namen nicht ändern) ───
     match /entries/{id}        { allow read, write: if darf('kavelstorf'); }
     match /seasons/{id}        { allow read, write: if darf('kavelstorf'); }
-
-    // Gnoien
     match /gnoien_entries/{id} { allow read, write: if darf('gnoien'); }
     match /gnoien_seasons/{id} { allow read, write: if darf('gnoien'); }
+
+    // ── Daten: neue Projekte aus dem Admin-Tab ────────────────
+    // Sammlungen heißen "<kennung>_entries" bzw. "<kennung>_seasons"
+    match /{sammlung}/{id} {
+      allow read, write: if sammlung.matches('^[a-z][a-z0-9]*_(entries|seasons)$') &&
+                         darf(sammlung.split('_')[0]);
+    }
   }
 }

@@ -130,3 +130,39 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 /* Hinweis "neue Abschüsse" */
 .banner{position:fixed;top:20px;left:50%;transform:translateX(-50%);z-index:500;background:var(--text);color:var(--bg);padding:12px 20px;border-radius:30px;font-size:14px;font-weight:600;font-family:inherit;box-shadow:0 4px 20px rgba(0,0,0,0.2);display:flex;align-items:center;gap:10px;white-space:nowrap;}
 .banner button{background:rgba(255,255,255,0.2);border:none;color:inherit;border-radius:20px;padding:2px 8px;cursor:pointer;font-size:13px;font-family:inherit;}
+
+/* ── v2: Erfassungsart, Treibjagd, Admin, Version ── */
+[hidden]{display:none !important;}
+.segmented{display:flex;gap:6px;background:var(--bg2);padding:4px;border-radius:var(--radius);border:0.5px solid var(--border2);}
+.seg-btn{flex:1;padding:10px 8px;font-size:15px;font-weight:500;background:none;color:var(--text2);border:none;border-radius:8px;cursor:pointer;font-family:inherit;}
+.seg-btn.active{background:var(--text);color:var(--bg);font-weight:600;}
+.empty.klein{padding:16px 12px;font-size:14px;}
+.bereich{margin-bottom:4px;}
+.btn-outline{width:100%;padding:11px;font-size:14px;font-weight:500;background:var(--bg);color:var(--text);border:1px dashed var(--border2);border-radius:var(--radius);cursor:pointer;font-family:inherit;margin-top:4px;}
+.tj-zaehler{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:4px 10px;}
+.tj-gruppe{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);margin:10px 0 2px;}
+.tj-zeile{display:flex;align-items:center;gap:8px;padding:5px 0;border-bottom:0.5px solid var(--border);}
+.tj-zeile:last-child{border-bottom:none;}
+.tj-zeile.aktiv .tj-art{font-weight:600;color:var(--text);}
+.tj-art{flex:1;font-size:15px;color:var(--text2);}
+.tj-btn{width:36px;height:36px;font-size:20px;line-height:1;background:var(--bg);color:var(--text);border:0.5px solid var(--border2);border-radius:50%;cursor:pointer;font-family:inherit;}
+.form-group .tj-zahl,.tj-zahl{width:56px;text-align:center;padding:6px 4px;font-size:16px;border:0.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;-moz-appearance:textfield;}
+.tj-stueck{background:var(--bg2);border:0.5px solid var(--border2);border-radius:var(--radius);padding:10px;margin-bottom:8px;display:flex;flex-direction:column;gap:8px;}
+.tj-stueck input,.tj-stueck select{width:100%;padding:9px 11px;font-size:16px;border:0.5px solid var(--border2);border-radius:8px;background:var(--bg);color:var(--text);font-family:inherit;appearance:none;-webkit-appearance:none;}
+.tj-stueck .form-row{gap:8px;}
+.tj-stueck-kopf{display:flex;gap:8px;align-items:center;}
+.treibjagd-karte{border-left:3px solid var(--blue-text);}
+.tj-liste{margin-top:8px;border-top:0.5px solid var(--border);}
+.tj-liste-zeile{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:6px 0;border-bottom:0.5px solid var(--border);}
+.tj-erleger{font-size:12px;color:var(--text3);margin-left:6px;}
+.edit-info{margin-bottom:12px;background:var(--blue-bg);color:var(--blue-text);padding:6px 10px;border-radius:8px;}
+.admin-hinweis{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:10px;}
+.nutzer-mail{font-size:14px;font-weight:600;word-break:break-all;}
+.check-liste{display:flex;flex-direction:column;gap:6px;}
+.check-zeile{display:flex !important;align-items:center;gap:10px;font-size:15px !important;text-transform:none !important;letter-spacing:0 !important;font-weight:400 !important;color:var(--text) !important;padding:8px 10px;background:var(--bg2);border-radius:8px;}
+.check-zeile input{width:20px !important;height:20px;padding:0 !important;appearance:auto !important;-webkit-appearance:checkbox !important;}
+.check-zeile small{color:var(--text3);}
+.toast.sichtbar{display:block;}
+.app-fuss{display:flex;justify-content:center;gap:12px;padding:14px 20px max(env(safe-area-inset-bottom),14px);font-size:11px;color:var(--text3);border-top:0.5px solid var(--border);}
+.app-fuss a{color:var(--text3);}
+.beta-banner{position:sticky;top:0;z-index:50;background:#e67e22;color:#fff;text-align:center;font-size:12px;font-weight:600;padding:5px 10px;}

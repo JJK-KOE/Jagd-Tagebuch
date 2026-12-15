@@ -1,0 +1,19 @@
+# Push auf beta → Pages-Workflow (von main aus) neu starten,
+# damit /beta/ aktualisiert wird. Veröffentlicht wird immer von main aus,
+# deshalb ist keine zusätzliche Freigabe in den GitHub-Einstellungen nötig.
+name: Beta aktualisieren
+
+on:
+  push:
+    branches: [beta]
+
+permissions:
+  actions: write
+
+jobs:
+  anstossen:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run pages.yml --ref main --repo "$GITHUB_REPOSITORY"
+        env:
+          GH_TOKEN: ${{ github.token }}

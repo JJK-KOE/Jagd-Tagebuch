@@ -44,15 +44,18 @@ export function setzeStatus(online) {
 }
 
 // Tabs umschalten; onWechsel(tab) erlaubt dem Aufrufer, Inhalte neu zu zeichnen
+let tabCallback = () => {};
 export function tabsEinrichten(onWechsel) {
+  tabCallback = onWechsel;
   document.querySelectorAll('.tab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const tab = btn.dataset.tab;
-      document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t === btn));
-      document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
-      onWechsel(tab);
-    });
+    btn.addEventListener('click', () => tabWaehlen(btn.dataset.tab));
   });
+}
+
+export function tabWaehlen(tab) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tab));
+  tabCallback(tab);
 }
 
 // Foto groß anzeigen
