@@ -20,7 +20,6 @@ const SPALTEN = [
   ['Anmerkung', e => e.anmerkung],
   ['Stückzahl', e => anzahl(e)],
   ['Jagdart', e => e.jagdart],
-  ['Jagdleiter', e => e.jagdleiter],
 ];
 
 const zelle = v => `"${String(v ?? '').replace(/"/g, '""')}"`;

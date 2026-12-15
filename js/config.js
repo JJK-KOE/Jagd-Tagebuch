@@ -39,8 +39,9 @@ export const FESTE_PROJEKTE = {
   },
 };
 
-// Wildarten mit Wildmarkenpflicht (Schalenwild). Für diese sind Wildmarke,
-// Geschlecht, Gewicht und Altersklasse Pflicht.
+// Schalenwild. Im HOCHWILDrevier gilt dafür Wildmarkenpflicht (Wildmarke,
+// Geschlecht, Gewicht, Altersklasse Pflicht). Im Niederwildrevier gibt es keine
+// Wildmarken; dort ist bei Schalenwild nur die Altersklasse (optional) zusätzlich.
 export const MARKENPFLICHT = ['Rotwild', 'Damwild', 'Schwarzwild', 'Rehwild'];
 export const braucheMarke = wildart => MARKENPFLICHT.includes(wildart);
 

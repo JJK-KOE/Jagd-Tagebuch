@@ -9,7 +9,8 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (gr
 - **Reviertypen Hochwild / Niederwild** je Projekt.
 - **Hochwildrevier:** vor jeder Eintragung Auswahl „Mit Wildmarke“ (Rot-, Dam-, Schwarz-, Rehwild) oder „Ohne Wildmarke“ (Fuchs, Waschbär, Marderhund, Dachs).
 - **Niederwildrevier:** Auswahl „Ansitz“ oder „Treibjagd“; Wildarten inkl. Feldhase, Kaninchen, Fasan, Taube, Krähe, Stockente, Graugans, Marder, Iltis, Mink, Nutria u. a.
-- **Treibjagd-Sammelerfassung:** Datum, Revier, Jagdleiter, Streckenfoto; Stückzahl je Wildart per +/−; Stücke mit Wildmarke einzeln. In der Strecke als eine Karte zusammengefasst.
+- **Treibjagd-Sammelerfassung:** Datum, Revier, Streckenfoto; Stückzahl je Wildart per +/−. In der Strecke als eine Karte zusammengefasst.
+- **Niederwildrevier ohne Wildmarken:** auch Reh-, Schwarz- und Damwild werden dort ohne Wildmarke erfasst.
 - **Damwild** als Wildart mit Wildmarke.
 - **Admin-Tab** (nur für Admins): Projekte anlegen/bearbeiten inkl. Reviertyp, Personen für Projekte freischalten.
 - **Versionsanzeige** im Fuß der App, dieses Änderungsprotokoll, Beta-Umgebung unter `/beta/`.
@@ -17,7 +18,7 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (gr
 ### Geändert
 - Wildmarke, Altersklasse, Geschlecht und Gewicht sind nur noch bei Schalenwild Pflicht; bei anderem Wild sind Geschlecht/Gewicht optional.
 - Statistik zählt in Stück (Sammelposten mit Stückzahl), zusätzlich Auswertung nach Jagdart.
-- CSV-Export um die Spalten *Stückzahl*, *Jagdart* und *Jagdleiter* erweitert (hinten angehängt).
+- CSV-Export um die Spalten *Stückzahl* und *Jagdart* erweitert (hinten angehängt).
 - Strecke: zusätzlicher Filter nach Jagdart.
 - Nach jedem Update laden Browser automatisch die neuen Dateien (Cache-Busting).
 

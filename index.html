@@ -94,7 +94,7 @@
             </div>
           </div>
           <div class="form-group" id="grp-ak">
-            <label for="ak">Altersklasse (AK)</label>
+            <label for="ak" id="lbl-ak">Altersklasse (AK)</label>
             <select id="ak"></select>
           </div>
         </div>
@@ -105,7 +105,7 @@
             <label for="revier">Revier</label>
             <select id="revier"></select>
           </div>
-          <div class="form-group">
+          <div class="form-group" id="grp-erleger">
             <label for="erleger" id="erleger-label">Erleger (Vor- und Nachname)</label>
             <input type="text" id="erleger" placeholder="z.B. Max Mustermann" autocomplete="off" />
             <div class="erleger-suggestions" id="erleger-suggestions"></div>
@@ -119,15 +119,9 @@
         <!-- Treibjagd: Sammelerfassung -->
         <div class="bereich" id="bereich-treib" hidden>
           <div class="form-group">
-            <label>Strecke ohne Wildmarke</label>
+            <label>Strecke (Stückzahl je Wildart)</label>
             <div class="tj-zaehler" id="tj-zaehler"></div>
             <div class="field-hint" id="tj-summe"></div>
-          </div>
-          <div class="form-group">
-            <label>Stücke mit Wildmarke</label>
-            <div id="tj-stuecke"></div>
-            <button type="button" class="btn-outline" id="btn-tj-stueck">+ Stück mit Wildmarke</button>
-            <datalist id="erleger-liste"></datalist>
           </div>
         </div>
 
@@ -286,7 +280,7 @@
       </div>
     </div>
     <div class="form-group" id="edit-grp-ak">
-      <label for="edit-ak">Altersklasse (AK)</label>
+      <label for="edit-ak" id="edit-lbl-ak">Altersklasse (AK)</label>
       <select id="edit-ak"></select>
     </div>
     <div class="form-group">

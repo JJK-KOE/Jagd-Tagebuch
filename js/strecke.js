@@ -116,7 +116,6 @@ function treibjagdHTML(teile) {
         <span class="list-date">${datumDE(k.datum)}</span>
       </div>
       ${k.revier ? `<div class="list-revier">📍 ${esc(k.revier)}</div>` : ''}
-      ${k.jagdleiter ? `<div class="list-erleger">Jagdleiter: ${esc(k.jagdleiter)}</div>` : ''}
       <div class="tj-liste">${zeilen}</div>
       ${anm ? `<div class="list-anm">${esc(anm.anmerkung)}</div>` : ''}
       ${foto ? fotoLink(foto, '📷 Streckenfoto ansehen') : ''}
