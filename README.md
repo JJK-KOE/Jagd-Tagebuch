@@ -11,8 +11,10 @@ Web-App zum Erfassen und Auswerten von Abschüssen – mehrere Projekte (aktuell
 ## Aufbau
 
 ```
-index.html              Seitengerüst (nur HTML)
-css/style.css           Aussehen inkl. Dark Mode
+index.html              Seitengerüst (nur HTML) + Symbole (SVG)
+DESIGN.md               ★ Designregeln: Farben, Schrift, Abstände, Komponenten
+css/style.css           Aussehen inkl. Dark Mode (Werte aus DESIGN.md)
+fonts/                  Schrift „Bitter“ (selbst gehostet, OFL-Lizenz)
 img/icon.png            App-Symbol (Homescreen)
 js/
   version.js            ★ Versionsnummer (bei jedem Release anpassen)

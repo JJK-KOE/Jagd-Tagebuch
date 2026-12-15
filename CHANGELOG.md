@@ -3,6 +3,23 @@
 Alle nennenswerten Änderungen an der Jagd-Strecke-App.
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (große Umbauten) · **MINOR** (neue Funktionen) · **PATCH** (Fehlerbehebungen).
 
+## [2.1.0] – noch nicht veröffentlicht (Beta)
+
+### Neues Design
+- Eigenes Erscheinungsbild „Jagdbuch“: Tannengrün als Hauptfarbe, Orange nur als Akzent, warmer Papierton; Regeln in [`DESIGN.md`](DESIGN.md).
+- Kompakter grüner Kopf mit Fährten-Zeichen; Projekt und Saison in einer Zeile, Sync-Status als Punkt.
+- Navigation unten am Bildschirm mit Symbolen – mit dem Daumen erreichbar.
+- Einheitliche Linien-Symbole statt Emojis.
+- Strecke: farbige Markierung je Wildgruppe (Schalenwild, Raubwild, Niederwild), Revier und Erleger in einer Zeile, Filter als wischbare Leiste.
+- Statistik: Kennzahl-Kacheln (Gesamt, Schalenwild, Raubwild, Niederwild, letzte 30 Tage, Treibjagden); Balken vergleichbar skaliert.
+- Neuer Anmeldebildschirm; Feldnamen in normaler Schreibweise, „optional“ klein dahinter.
+- Dunkelmodus in Grünschwarz.
+
+### Barrierefreiheit
+- Zoomen auf dem Handy wieder möglich.
+- Alle Texte mit ausreichendem Kontrast (mind. 4,5:1), sichtbarer Fokusrahmen für Tastaturbedienung, größere Klickflächen.
+- Statusleiste des Handys in App-Farbe.
+
 ## [2.0.0] – 2026-12-15
 
 ### Neu

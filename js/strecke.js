@@ -4,7 +4,8 @@
 // ═══════════════════════════════════════════════════════════════
 import { zustand } from './daten.js';
 import { eintraegeDerSaison } from './saison.js';
-import { $, esc, datumDE, eindeutig, optionenHTML, fotoAnzeigen } from './oberflaeche.js';
+import { $, esc, datumDE, eindeutig, optionenHTML, fotoAnzeigen, icon } from './oberflaeche.js';
+import { braucheMarke, REVIERTYPEN } from './config.js';
 import { bearbeitenOeffnen } from './formular.js';
 
 const FILTER = [
@@ -15,6 +16,14 @@ const FILTER = [
 ];
 
 export const anzahl = e => Number(e.anzahl) || 1;
+
+// Wildgruppe für Farbmarkierung und Statistik: schalen / raub / nieder (siehe DESIGN.md)
+const RAUBWILD = new Set([
+  ...REVIERTYPEN.hochwild.modi.ohneMarke.gruppen.Raubwild,
+  ...REVIERTYPEN.niederwild.gruppen.Raubwild,
+]);
+export const wildgruppe = art => braucheMarke(art) ? 'schalen' : RAUBWILD.has(art) ? 'raub' : 'nieder';
+export const GRUPPENNAMEN = { schalen: 'Schalenwild', raub: 'Raubwild', nieder: 'Niederwild' };
 
 export function streckeEinrichten() {
   FILTER.forEach(f => $(f.id).addEventListener('change', listeZeichnen));
@@ -65,37 +74,42 @@ export function listeZeichnen() {
 }
 
 const bearbeitenBtn = e =>
-  `<button type="button" class="icon-btn" data-aktion="bearbeiten" data-id="${esc(e._docId)}" title="Bearbeiten">✏️</button>`;
-const fotoLink = (e, text = '📷 Foto ansehen') =>
-  e.photo ? `<div class="photo-link" data-aktion="foto" data-id="${esc(e._docId)}">${text}</div>` : '';
+  `<button type="button" class="icon-btn" data-aktion="bearbeiten" data-id="${esc(e._docId)}" title="Bearbeiten" aria-label="Eintrag bearbeiten">${icon('stift')}</button>`;
+const fotoLink = (e, text = 'Foto ansehen') =>
+  e.photo ? `<button type="button" class="photo-link" data-aktion="foto" data-id="${esc(e._docId)}">${icon('bild')}${text}</button>` : '';
 
 function pillsHTML(e) {
   return [
-    e.jagdart && !e.treibjagdId && `<span class="pill blue">${esc(e.jagdart)}</span>`,
+    e.jagdart && !e.treibjagdId && `<span class="pill gruen">${esc(e.jagdart)}</span>`,
     e.geschlecht && `<span class="pill">${esc(e.geschlecht)}</span>`,
     e.ak !== '' && e.ak != null && `<span class="pill">AK ${esc(e.ak)}</span>`,
-    e.gewicht && `<span class="pill green">${parseFloat(e.gewicht).toFixed(1)} kg</span>`,
-    e.marke && `<span class="pill">Nr. ${esc(e.marke)}</span>`,
+    e.gewicht && `<span class="pill">${parseFloat(e.gewicht).toFixed(1).replace('.', ',')} kg</span>`,
+    e.marke && `<span class="pill nummer">Nr. ${esc(e.marke)}</span>`,
   ].filter(Boolean).join('');
 }
 
+// Revier · Erleger in einer Zeile mit Symbolen
+const ortZeile = e => (e.revier || e.erleger) ? `
+      <div class="list-zeile">
+        ${e.revier ? `<span>${icon('ort')}${esc(e.revier)}</span>` : ''}
+        ${e.erleger ? `<span>${icon('person')}${esc(e.erleger)}</span>` : ''}
+      </div>` : '';
+
 function eintragHTML(e) {
   const n = anzahl(e);
+  const pills = pillsHTML(e);
   return `
-    <div class="list-item">
+    <article class="list-item wg-${wildgruppe(e.wildart)}">
       <div class="list-top">
-        <span class="list-wildart">${n > 1 ? n + '× ' : ''}${esc(e.wildart || '–')}</span>
-        <div class="list-right">
-          <span class="list-date">${datumDE(e.datum)}</span>
-          ${bearbeitenBtn(e)}
-        </div>
+        <h3 class="list-wildart">${n > 1 ? n + '× ' : ''}${esc(e.wildart || '–')}</h3>
+        <span class="list-date">${datumDE(e.datum)}</span>
+        ${bearbeitenBtn(e)}
       </div>
-      <div class="list-meta">${pillsHTML(e)}</div>
-      ${e.revier ? `<div class="list-revier">📍 ${esc(e.revier)}</div>` : ''}
-      ${e.erleger ? `<div class="list-erleger">👤 ${esc(e.erleger)}</div>` : ''}
-      ${e.anmerkung ? `<div class="list-anm">${esc(e.anmerkung)}</div>` : ''}
+      ${ortZeile(e)}
+      ${pills ? `<div class="list-meta">${pills}</div>` : ''}
+      ${e.anmerkung ? `<p class="list-anm">${esc(e.anmerkung)}</p>` : ''}
       ${fotoLink(e)}
-    </div>`;
+    </article>`;
 }
 
 function treibjagdHTML(teile) {
@@ -105,19 +119,25 @@ function treibjagdHTML(teile) {
   const foto = teile.find(e => e.photo);
   const zeilen = teile.map(e => `
       <div class="tj-liste-zeile">
-        <span><b>${anzahl(e)}×</b> ${esc(e.wildart)}${e.geschlecht ? ` <span class="pill">${esc(e.geschlecht)}</span>` : ''}${e.ak ? ` <span class="pill">AK ${esc(e.ak)}</span>` : ''}${e.marke ? ` <span class="pill">Nr. ${esc(e.marke)}</span>` : ''}
-          ${e.erleger ? `<span class="tj-erleger">👤 ${esc(e.erleger)}</span>` : ''}</span>
+        <div class="tj-liste-text">
+          <span class="tj-liste-art"><b>${anzahl(e)}×</b> ${esc(e.wildart)}</span>
+          ${e.geschlecht ? `<span class="pill">${esc(e.geschlecht)}</span>` : ''}${e.ak ? `<span class="pill">AK ${esc(e.ak)}</span>` : ''}${e.marke ? `<span class="pill nummer">Nr. ${esc(e.marke)}</span>` : ''}
+          ${e.erleger ? `<span class="tj-erleger">${icon('person')}${esc(e.erleger)}</span>` : ''}
+        </div>
         ${bearbeitenBtn(e)}
       </div>`).join('');
   return `
-    <div class="list-item treibjagd-karte">
+    <article class="list-item treibjagd-karte">
       <div class="list-top">
-        <span class="list-wildart">🎯 Treibjagd · ${summe} Stück</span>
+        <h3 class="list-wildart">Treibjagd</h3>
         <span class="list-date">${datumDE(k.datum)}</span>
       </div>
-      ${k.revier ? `<div class="list-revier">📍 ${esc(k.revier)}</div>` : ''}
+      <div class="list-zeile">
+        <span class="badge-akzent">${icon('treibjagd')}${summe} Stück</span>
+        ${k.revier ? `<span>${icon('ort')}${esc(k.revier)}</span>` : ''}
+      </div>
       <div class="tj-liste">${zeilen}</div>
-      ${anm ? `<div class="list-anm">${esc(anm.anmerkung)}</div>` : ''}
-      ${foto ? fotoLink(foto, '📷 Streckenfoto ansehen') : ''}
-    </div>`;
+      ${anm ? `<p class="list-anm">${esc(anm.anmerkung)}</p>` : ''}
+      ${foto ? fotoLink(foto, 'Streckenfoto ansehen') : ''}
+    </article>`;
 }

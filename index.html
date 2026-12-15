@@ -2,11 +2,13 @@
 <html lang="de">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Jagd-Strecke" />
-  <meta name="theme-color" content="#ffffff" />
+  <meta name="theme-color" content="#22412A" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#18261B" media="(prefers-color-scheme: dark)" />
+  <link rel="preload" href="fonts/bitter-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="apple-touch-icon" href="img/icon.png" />
   <link rel="icon" href="img/icon.png" />
   <link rel="stylesheet" href="css/style.css" />
@@ -14,13 +16,40 @@
 </head>
 <body>
 
+<!-- ═══ SYMBOLE (Linien-Symbole, Lucide-Stil) – Einbindung über icon('name') ═══ -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+  <symbol id="i-faehrte" viewBox="0 0 24 24"><g fill="currentColor" stroke="none"><path d="M10.6 2.2c-.5-.2-1 .1-1.4.6C7.3 5.4 6 9.3 6 13c0 2.6.8 4.6 2.3 5.4.9.5 2 .2 2.5-.7.4-.8.5-1.9.5-3.3l-.3-11c0-.6-.1-1-.4-1.2Z"/><path d="M13.4 2.2c.5-.2 1 .1 1.4.6 1.9 2.6 3.2 6.5 3.2 10.2 0 2.6-.8 4.6-2.3 5.4-.9.5-2 .2-2.5-.7-.4-.8-.5-1.9-.5-3.3l.3-11c0-.6.1-1 .4-1.2Z"/><ellipse cx="7.2" cy="21.6" rx="1.3" ry="1.1"/><ellipse cx="16.8" cy="21.6" rx="1.3" ry="1.1"/></g></symbol>
+  <symbol id="i-erfassen" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+  <symbol id="i-liste" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r=".6" fill="currentColor"/><circle cx="3.5" cy="12" r=".6" fill="currentColor"/><circle cx="3.5" cy="18" r=".6" fill="currentColor"/></symbol>
+  <symbol id="i-statistik" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-admin" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.5 3.4 8.2 8 9 4.6-.8 8-4.5 8-9V6l-8-3Z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-ort" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol>
+  <symbol id="i-person" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4 11.5-11.5Z"/></symbol>
+  <symbol id="i-kamera" viewBox="0 0 24 24"><path d="M14.5 4h-5L8 6H5a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3l-1.5-2Z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-bild" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-4.5-4.5L5 21"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-abmelden" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-treibjagd" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-glocke" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+</svg>
+
 <!-- ═══ ANMELDUNG ═══ -->
 <div class="login-overlay" id="login-overlay" hidden>
   <form class="login-box" id="login-form">
-    <h2>🦌 Jagd-Strecke</h2>
-    <p>Bitte melde dich an. Auf diesem Gerät bleibst du danach angemeldet.</p>
-    <input type="email" id="login-email" placeholder="E-Mail" autocomplete="username" required />
-    <input type="password" id="login-pw" placeholder="Passwort" autocomplete="current-password" required />
+    <div class="login-kopf">
+      <span class="marke marke-gross"><svg class="ic"><use href="#i-faehrte"/></svg></span>
+      <h2>Jagd-Strecke</h2>
+      <p>Das gemeinsame Streckenbuch</p>
+    </div>
+    <p class="login-text">Bitte melde dich an. Auf diesem Gerät bleibst du danach angemeldet.</p>
+    <label class="login-label" for="login-email">E-Mail</label>
+    <input type="email" id="login-email" placeholder="name@beispiel.de" autocomplete="username" required />
+    <label class="login-label" for="login-pw">Passwort</label>
+    <input type="password" id="login-pw" placeholder="••••••••" autocomplete="current-password" required />
     <button class="login-btn" type="submit" id="login-submit">Anmelden</button>
     <button class="login-link" type="button" id="btn-passwort-vergessen">Passwort vergessen?</button>
     <div class="login-msg" id="login-msg"></div>
@@ -31,31 +60,33 @@
 
 <div class="app">
   <!-- ═══ KOPF ═══ -->
-  <div class="header">
-    <h1 id="app-title">🦌 Jagd-Strecke</h1>
+  <header class="header">
+    <span class="marke"><svg class="ic"><use href="#i-faehrte"/></svg></span>
+    <h1 id="app-title">Jagd-Strecke</h1>
     <span class="season-badge" id="season-badge">–</span>
+    <span class="sync-status" id="sync-status" role="status">Verbinde …</span>
+    <button class="logout-btn" id="logout-btn" type="button" hidden aria-label="Abmelden" title="Abmelden"><svg class="ic"><use href="#i-abmelden"/></svg></button>
+  </header>
+  <div class="kontext">
+    <div class="season-bar" id="projekt-bar" hidden>
+      <label for="projekt-select">Projekt</label>
+      <select id="projekt-select"></select>
+    </div>
+    <div class="season-bar">
+      <label for="season-select">Saison</label>
+      <div class="season-zeile">
+        <select id="season-select"></select>
+        <button class="btn-small" id="btn-neue-saison" type="button" aria-label="Neue Saison anlegen" title="Neue Saison anlegen"><svg class="ic"><use href="#i-plus"/></svg></button>
+      </div>
+    </div>
   </div>
-  <div class="sync-bar">
-    <span id="sync-status">○ Verbinde …</span>
-    <span id="user-info"></span>
-    <button class="logout-btn" id="logout-btn" type="button" hidden>Abmelden</button>
-  </div>
-  <div class="season-bar" id="projekt-bar" hidden>
-    <label for="projekt-select">Projekt</label>
-    <select id="projekt-select"></select>
-  </div>
-  <div class="season-bar">
-    <label for="season-select">Saison</label>
-    <select id="season-select"></select>
-    <button class="btn-small" id="btn-neue-saison" type="button">+ Neu</button>
-  </div>
-  <div class="tabs">
-    <button class="tab active" data-tab="erfassen" type="button">Erfassen</button>
-    <button class="tab" data-tab="liste" type="button">Strecke</button>
-    <button class="tab" data-tab="statistik" type="button">Statistik</button>
-    <button class="tab" data-tab="export" type="button">Export</button>
-    <button class="tab" data-tab="admin" type="button" id="tab-btn-admin" hidden>Admin</button>
-  </div>
+  <nav class="tabs" aria-label="Bereiche">
+    <button class="tab active" data-tab="erfassen" type="button"><svg class="ic"><use href="#i-erfassen"/></svg><span>Erfassen</span></button>
+    <button class="tab" data-tab="liste" type="button"><svg class="ic"><use href="#i-liste"/></svg><span>Strecke</span></button>
+    <button class="tab" data-tab="statistik" type="button"><svg class="ic"><use href="#i-statistik"/></svg><span>Statistik</span></button>
+    <button class="tab" data-tab="export" type="button"><svg class="ic"><use href="#i-export"/></svg><span>Export</span></button>
+    <button class="tab" data-tab="admin" type="button" id="tab-btn-admin" hidden><svg class="ic"><use href="#i-admin"/></svg><span>Admin</span></button>
+  </nav>
 
   <div class="content">
 
@@ -132,20 +163,20 @@
 
         <div class="bereich" id="bereich-abschluss">
           <div class="form-group">
-            <label for="anmerkung">Anmerkung (optional)</label>
+            <label for="anmerkung">Anmerkung <span class="opt">optional</span></label>
             <textarea id="anmerkung" placeholder="Besonderheiten, Wildunfall, Standort …"></textarea>
           </div>
           <div class="form-group">
-            <label id="foto-label">Foto (optional)</label>
+            <label id="foto-label">Foto <span class="opt">optional</span></label>
             <div class="photo-upload-area" id="photo-upload-area">
               <input type="file" id="photo-input" accept="image/*" />
-              <div class="upload-icon">📷</div>
-              <div class="upload-text">Foto aufnehmen oder aus Bibliothek</div>
+              <div class="upload-icon"><svg class="ic"><use href="#i-kamera"/></svg></div>
+              <div class="upload-text">Foto aufnehmen oder auswählen</div>
               <div class="upload-sub">Kamera oder Fotobibliothek wählen</div>
             </div>
             <div class="photo-preview-wrap" id="photo-preview-wrap">
               <img id="photo-preview" alt="Foto" />
-              <button class="photo-remove-btn" id="btn-foto-entfernen" type="button">✕ Entfernen</button>
+              <button class="photo-remove-btn" id="btn-foto-entfernen" type="button"><svg class="ic"><use href="#i-x"/></svg> Entfernen</button>
             </div>
           </div>
           <button class="btn-save" id="btn-speichern" type="button">Eintrag speichern</button>
@@ -172,13 +203,14 @@
     <!-- ═══ EXPORT ═══ -->
     <div class="section" id="tab-export">
       <div class="export-card">
-        <p>Wähle die Saison und exportiere alle Abschüsse als CSV für Excel oder Numbers.</p>
+        <h2 class="karten-titel">Strecke exportieren</h2>
+        <p>Alle Abschüsse einer Saison als CSV-Datei – öffnet direkt in Excel oder Numbers.</p>
         <div class="form-group">
           <label for="export-season-select">Saison auswählen</label>
           <select id="export-season-select"></select>
         </div>
         <button class="export-btn" id="btn-export" type="button">
-          <span class="export-icon">📋</span> CSV herunterladen
+          <svg class="ic"><use href="#i-export"/></svg> CSV herunterladen
         </button>
       </div>
     </div>
@@ -202,6 +234,7 @@
   </div>
 
   <footer class="app-fuss">
+    <span id="user-info"></span>
     <span id="app-version"></span>
     <a href="https://github.com/JJK-KOE/Jagd-Tagebuch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungen</a>
   </footer>
@@ -212,7 +245,7 @@
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title" id="projekt-modal-titel">Projekt</span>
-      <button class="modal-close" id="btn-projekt-schliessen" type="button">✕</button>
+      <button class="modal-close" id="btn-projekt-schliessen" type="button" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="form-group">
       <label for="pj-name">Name</label>
@@ -240,7 +273,7 @@
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Freischaltung</span>
-      <button class="modal-close" id="btn-nutzer-schliessen" type="button">✕</button>
+      <button class="modal-close" id="btn-nutzer-schliessen" type="button" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="form-group">
       <label for="nz-email">E-Mail</label>
@@ -259,7 +292,7 @@
   <div class="modal">
     <div class="modal-header">
       <span class="modal-title">Eintrag bearbeiten</span>
-      <button class="modal-close" id="btn-modal-schliessen" type="button">✕</button>
+      <button class="modal-close" id="btn-modal-schliessen" type="button" aria-label="Schließen"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
     <div class="field-hint edit-info" id="edit-info" hidden></div>
     <div class="form-group">

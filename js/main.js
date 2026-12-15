@@ -39,7 +39,7 @@ function projektWechseln(projekt) {
   zustand.saison = '';
   try { localStorage.setItem('jagd_projekt', projekt); } catch (e) { /* egal */ }
 
-  $('app-title').textContent = '🦌 ' + p.titel;
+  $('app-title').textContent = p.titel;
   document.title = (IST_BETA ? 'BETA · ' : '') + p.titel;
   $('projekt-select').value = projekt;
   formularFuerProjekt();

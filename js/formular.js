@@ -15,7 +15,10 @@ import {
 import {
   zustand, aktuellesProjekt, eintragAnlegen, eintraegeAnlegen, eintragAendern, eintragLoeschen,
 } from './daten.js';
-import { $, esc, heute, eindeutig, optionenHTML, zeigeMeldung } from './oberflaeche.js';
+import { $, esc, heute, eindeutig, optionenHTML, zeigeMeldung, icon } from './oberflaeche.js';
+
+// Zusatz für freiwillige Felder: „optional“ klein und grau hinter dem Label
+const OPT = ' <span class="opt">optional</span>';
 
 const EINZEL_FELDER = ['wildart', 'marke', 'geschlecht', 'gewicht', 'ak', 'revier', 'erleger', 'datum', 'anmerkung'];
 let modus = null;          // gewählte Erfassungsart, z. B. "mitMarke" oder "treibjagd"
@@ -125,7 +128,7 @@ function modusSetzen(neu) {
   $('bereich-treib').hidden = !sammel;
   $('erfassen-form').classList.toggle('treibjagd', sammel);
   $('grp-erleger').hidden = sammel;
-  $('foto-label').textContent = sammel ? 'Streckenfoto (optional)' : 'Foto (optional)';
+  $('foto-label').innerHTML = (sammel ? 'Streckenfoto' : 'Foto') + OPT;
   $('btn-speichern').textContent = sammel ? 'Treibjagd speichern' : 'Eintrag speichern';
 
   if (sammel) {
@@ -151,10 +154,10 @@ function felderAnpassen(p) {
   $(p + 'grp-ak').hidden = !schalenwild;
   if (!marke) $(p + 'marke').value = '';
   if (!schalenwild) $(p + 'ak').value = '';
-  const opt = marke ? '' : ' (optional)';
-  $(p + 'lbl-geschlecht').textContent = 'Geschlecht' + opt;
-  $(p + 'lbl-gewicht').textContent = 'Gewicht (kg)' + opt;
-  $(p + 'lbl-ak').textContent = 'Altersklasse (AK)' + opt;
+  const opt = marke ? '' : OPT;
+  $(p + 'lbl-geschlecht').innerHTML = 'Geschlecht' + opt;
+  $(p + 'lbl-gewicht').innerHTML = 'Gewicht (kg)' + opt;
+  $(p + 'lbl-ak').innerHTML = 'Altersklasse (AK)' + opt;
 }
 
 // ── Prüfung (gemeinsam für Erfassen, Treibjagd und Bearbeiten) ─────
@@ -201,7 +204,7 @@ async function speichern() {
     else await eintraegeAnlegen(neu);
     const n = neu.reduce((s, e) => s + e.anzahl, 0);
     formularLeeren();
-    zeigeMeldung('success', sammel ? `✓ Treibjagd gespeichert (${n} Stück)!` : '✓ Eintrag gespeichert!');
+    zeigeMeldung('success', sammel ? `Treibjagd gespeichert (${n} Stück)` : 'Eintrag gespeichert');
   } catch (e) {
     console.error(e);
     zeigeMeldung('error', 'Fehler: ' + e.message);
@@ -289,7 +292,7 @@ function schalenwildZeile() {
     <div class="tj-stueck-kopf">
       <select class="st-wildart" aria-label="Wildart">${optionenHTML(arten, 'Wildart …')}</select>
       <input type="number" class="st-anzahl" min="1" value="1" inputmode="numeric" aria-label="Anzahl" title="Anzahl" />
-      <button type="button" class="icon-btn" data-entfernen title="Entfernen">✕</button>
+      <button type="button" class="icon-btn" data-entfernen title="Entfernen" aria-label="Zeile entfernen">${icon('x')}</button>
     </div>
     <div class="form-row">
       <select class="st-geschlecht" aria-label="Geschlecht">${optionenHTML(GESCHLECHTER, 'Geschlecht …')}</select>
@@ -365,7 +368,7 @@ export function bearbeitenOeffnen(docId) {
 
   const sammelposten = e.jagdart === 'Treibjagd' && !markePflicht(e.wildart);
   $('edit-grp-anzahl').hidden = !sammelposten;
-  $('edit-lbl-erleger').textContent = sammelposten ? 'Erleger (optional)' : 'Erleger';
+  $('edit-lbl-erleger').innerHTML = sammelposten ? 'Erleger' + OPT : 'Erleger';
   $('edit-info').textContent = e.jagdart || '';
   $('edit-info').hidden = !e.jagdart;
   felderAnpassen('edit-');
@@ -397,7 +400,7 @@ async function aenderungenSpeichern() {
   try {
     await eintragAendern(bearbeiteDocId, d);
     bearbeitenSchliessen();
-    zeigeMeldung('success', '✓ Eintrag aktualisiert!');
+    zeigeMeldung('success', 'Eintrag aktualisiert');
   } catch (err) {
     alert('Fehler: ' + err.message);
   } finally {

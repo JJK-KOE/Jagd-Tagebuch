@@ -26,7 +26,7 @@ export function alleSaisons() {
 // Saison-Auswahl oben und im Export neu aufbauen (Auswahl bleibt erhalten)
 export function saisonAuswahlAktualisieren() {
   const saisons = alleSaisons();
-  const optionen = saisons.map(s => `<option value="${s}">Saison ${s}</option>`).join('');
+  const optionen = saisons.map(s => `<option value="${s}">${s}</option>`).join('');
 
   const oben = $('season-select');
   const bisher = zustand.saison || aktuelleSaison();
@@ -51,7 +51,7 @@ export async function neueSaisonAnlegen() {
   }
   try {
     await saisonAnlegen(label);
-    zeigeMeldung('success', `✓ Saison ${label} hinzugefügt!`);
+    zeigeMeldung('success', `Saison ${label} hinzugefügt`);
   } catch (e) {
     zeigeMeldung('error', 'Fehler: ' + e.message);
   }

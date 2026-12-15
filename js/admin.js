@@ -7,7 +7,7 @@ import { REVIERTYPEN, FESTE_PROJEKTE } from './config.js';
 import {
   zustand, alleProjekteLaden, projektSpeichern, alleNutzerLaden, freigabenSpeichern,
 } from './daten.js';
-import { $, esc } from './oberflaeche.js';
+import { $, esc, icon } from './oberflaeche.js';
 
 let projekte = [];        // alle Projekte (fest + Firestore)
 let nutzer = [];          // alle Freischaltungen
@@ -81,24 +81,24 @@ function zeichnen() {
     <div class="list-item">
       <div class="list-top">
         <span class="list-wildart">${esc(p.name)}</span>
-        <button type="button" class="icon-btn" data-projekt="${esc(p.kennung)}" title="Bearbeiten">✏️</button>
+        <button type="button" class="icon-btn" data-projekt="${esc(p.kennung)}" title="Bearbeiten" aria-label="${esc(p.name)} bearbeiten">${icon('stift')}</button>
       </div>
       <div class="list-meta">
-        <span class="pill blue">${esc(REVIERTYPEN[p.typ]?.name || p.typ)}</span>
+        <span class="pill gruen">${esc(REVIERTYPEN[p.typ]?.name || p.typ)}</span>
         <span class="pill">${esc(p.kennung)}</span>
         <span class="pill">${personen(p.kennung)}</span>
       </div>
-      <div class="list-revier">📍 ${esc(p.reviere.join(', ') || '–')}</div>
+      <div class="list-zeile">${icon('ort')}${esc(p.reviere.join(', ') || '–')}</div>
     </div>`).join('');
 
   $('admin-nutzer').innerHTML = nutzer.map(n => `
     <div class="list-item">
       <div class="list-top">
         <span class="nutzer-mail">${esc(n.email)}</span>
-        <button type="button" class="icon-btn" data-nutzer="${esc(n.email)}" title="Bearbeiten">✏️</button>
+        <button type="button" class="icon-btn" data-nutzer="${esc(n.email)}" title="Bearbeiten" aria-label="${esc(n.email)} bearbeiten">${icon('stift')}</button>
       </div>
       <div class="list-meta">
-        ${n.rolle === 'admin' ? '<span class="pill green">Admin</span>' : ''}
+        ${n.rolle === 'admin' ? '<span class="pill gruen">Admin</span>' : ''}
         ${(n.projekte || []).map(k => `<span class="pill">${esc(projekte.find(p => p.kennung === k)?.name || k)}</span>`).join('')
           || '<span class="pill">kein Projekt</span>'}
       </div>

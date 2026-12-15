@@ -5,6 +5,10 @@
 
 export const $ = id => document.getElementById(id);
 
+// Linien-Symbol aus dem SVG-Sprite in index.html (siehe DESIGN.md)
+export const icon = (name, klasse = '') =>
+  `<svg class="ic ${klasse}" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+
 // Text sicher in HTML einsetzen (verhindert, dass Eingaben als Code laufen)
 export const esc = v => String(v ?? '')
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -39,8 +43,10 @@ export function zeigeMeldung(typ, text) {
 
 export function setzeStatus(online) {
   const el = $('sync-status');
-  el.textContent = online ? '● Synchronisiert' : '○ Offline';
-  el.style.color = online ? 'var(--green-text)' : 'var(--red-text)';
+  el.textContent = online ? 'Online' : 'Offline';
+  el.classList.toggle('online', online);
+  el.classList.toggle('offline', !online);
+  el.title = online ? 'Mit der Datenbank synchronisiert' : 'Offline – Änderungen werden später übertragen';
 }
 
 // Tabs umschalten; onWechsel(tab) erlaubt dem Aufrufer, Inhalte neu zu zeichnen
@@ -62,10 +68,10 @@ export function tabWaehlen(tab) {
 export function fotoAnzeigen(src) {
   const overlay = document.createElement('div');
   overlay.className = 'foto-overlay';
-  overlay.innerHTML = '<img alt="Foto Wildmarke" /><button type="button">✕</button>';
+  overlay.innerHTML = `<img alt="Foto" /><button type="button" aria-label="Schließen">${icon('x')}</button>`;
   overlay.querySelector('img').src = src;
   overlay.addEventListener('click', ev => {
-    if (ev.target === overlay || ev.target.tagName === 'BUTTON') overlay.remove();
+    if (ev.target === overlay || ev.target.closest('button')) overlay.remove();
   });
   document.body.appendChild(overlay);
 }
@@ -85,7 +91,7 @@ export function neueEintraegePruefen(projekt, eintraege) {
   const neue = zuletzt ? eintraege.filter(e => e.id > zuletzt).length : 0;
   if (neue > 0) {
     hinweisGezeigt = true;
-    zeigeBanner(neue === 1 ? '🦌 1 neuer Abschuss eingetragen!' : `🦌 ${neue} neue Abschüsse eingetragen!`);
+    zeigeBanner(neue === 1 ? '1 neuer Abschuss eingetragen' : `${neue} neue Abschüsse eingetragen`);
   }
   try { localStorage.setItem(schluessel, Date.now().toString()); } catch (e) { /* egal */ }
 }
@@ -93,7 +99,8 @@ export function neueEintraegePruefen(projekt, eintraege) {
 function zeigeBanner(text) {
   const banner = document.createElement('div');
   banner.className = 'banner';
-  banner.innerHTML = `<span>${esc(text)}</span><button type="button">✕</button>`;
+  banner.setAttribute('role', 'status');
+  banner.innerHTML = `${icon('glocke')}<span>${esc(text)}</span><button type="button" aria-label="Schließen">${icon('x')}</button>`;
   banner.querySelector('button').addEventListener('click', () => banner.remove());
   document.body.appendChild(banner);
   setTimeout(() => banner.remove(), 5000);
