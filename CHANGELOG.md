@@ -3,7 +3,7 @@
 Alle nennenswerten Änderungen an der Jagd-Strecke-App.
 Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (große Umbauten) · **MINOR** (neue Funktionen) · **PATCH** (Fehlerbehebungen).
 
-## [2.1.0] – noch nicht veröffentlicht (Beta)
+## [2.1.0] – 2026-12-15
 
 ### Neu: Jagdarten im Niederwildrevier
 - „Ansitz“ heißt jetzt **Einzeljagd** mit Auswahl *Ansitz, Baujagd, Fallwild*.
