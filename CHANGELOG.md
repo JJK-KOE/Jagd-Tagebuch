@@ -9,7 +9,7 @@ Versionen nach [Semantic Versioning](https://semver.org/lang/de/): **MAJOR** (gr
 - **Reviertypen Hochwild / Niederwild** je Projekt.
 - **Hochwildrevier:** vor jeder Eintragung Auswahl „Mit Wildmarke“ (Rot-, Dam-, Schwarz-, Rehwild) oder „Ohne Wildmarke“ (Fuchs, Waschbär, Marderhund, Dachs).
 - **Niederwildrevier:** Auswahl „Ansitz“ oder „Treibjagd“; Wildarten inkl. Feldhase, Kaninchen, Fasan, Taube, Krähe, Stockente, Graugans, Marder, Iltis, Mink, Nutria u. a.
-- **Treibjagd-Sammelerfassung:** Datum, Revier, Streckenfoto; Stückzahl je Wildart per +/−. In der Strecke als eine Karte zusammengefasst.
+- **Treibjagd-Sammelerfassung:** Datum, Revier, Streckenfoto; Schalenwild als Zeilen mit Geschlecht, AK und Anzahl (Pflicht); übrige Wildarten als Stückzahl per +/−. In der Strecke als eine Karte zusammengefasst.
 - **Niederwildrevier ohne Wildmarken:** auch Reh-, Schwarz- und Damwild werden dort ohne Wildmarke erfasst.
 - **Damwild** als Wildart mit Wildmarke.
 - **Admin-Tab** (nur für Admins): Projekte anlegen/bearbeiten inkl. Reviertyp, Personen für Projekte freischalten.

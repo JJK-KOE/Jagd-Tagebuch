@@ -166,3 +166,4 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .app-fuss{display:flex;justify-content:center;gap:12px;padding:14px 20px max(env(safe-area-inset-bottom),14px);font-size:11px;color:var(--text3);border-top:0.5px solid var(--border);}
 .app-fuss a{color:var(--text3);}
 .beta-banner{background:#e67e22;color:#fff;text-align:center;font-size:12px;font-weight:600;padding:5px 10px;}
+.tj-stueck-kopf .st-anzahl{width:64px;flex-shrink:0;text-align:center;}

@@ -5,7 +5,8 @@
 //   1. Auswahl je Reviertyp: Hochwild → „Mit / Ohne Wildmarke“,
 //      Niederwild → „Ansitz / Treibjagd“
 //   2. Einzelerfassung (ein Stück) oder Sammelerfassung (Treibjagd:
-//      Stückzahl je Wildart). Wildmarken nur im Hochwildrevier.
+//      Stückzahl je Wildart; Schalenwild als Zeilen mit Geschlecht/AK/Anzahl).
+//      Wildmarken nur im Hochwildrevier.
 // ═══════════════════════════════════════════════════════════════
 import {
   REVIERTYPEN, GESCHLECHTER, ALTERSKLASSEN,
@@ -74,6 +75,12 @@ export function formularEinrichten() {
     zaehlerZeichnen();
   });
 
+  $('btn-tj-schalen').addEventListener('click', schalenwildZeile);
+  $('tj-schalen').addEventListener('click', ev => {
+    if (ev.target.closest('[data-entfernen]')) { ev.target.closest('.tj-stueck').remove(); summeZeigen(); }
+  });
+  $('tj-schalen').addEventListener('input', summeZeigen);
+
   // Erleger-Vorschläge
   $('erleger').addEventListener('input', erlegerVorschlaege);
   $('erleger').addEventListener('focus', erlegerVorschlaege);
@@ -123,6 +130,7 @@ function modusSetzen(neu) {
 
   if (sammel) {
     zaehler = {};
+    $('tj-schalen').innerHTML = '';
     zaehlerZeichnen();
   } else {
     const bisher = $('wildart').value;
@@ -151,8 +159,13 @@ function felderAnpassen(p) {
 
 // ── Prüfung (gemeinsam für Erfassen, Treibjagd und Bearbeiten) ─────
 // Gibt eine Fehlermeldung zurück oder null, wenn alles passt
-function pruefe(d, eigeneDocId, { erlegerPflicht = true } = {}) {
+function pruefe(d, eigeneDocId, { erlegerPflicht = true, treibjagd = false } = {}) {
   if (!d.wildart) return 'Bitte Wildart auswählen.';
+  // Treibjagd: Schalenwild immer mit Geschlecht und Altersklasse
+  if (treibjagd && braucheMarke(d.wildart)) {
+    if (!d.geschlecht) return `${d.wildart}: Bitte Geschlecht auswählen.`;
+    if (!d.ak) return `${d.wildart}: Bitte Altersklasse auswählen.`;
+  }
   if (markePflicht(d.wildart)) {
     if (!d.marke) return `${d.wildart}: Bitte Wildmarkennummer eingeben.`;
     if (d.marke.length !== 7) return `${d.wildart}: Wildmarkennummer muss genau 7 Ziffern haben.`;
@@ -225,6 +238,16 @@ function treibjagdLesen() {
     liste.push({ ...gemeinsam, wildart, anzahl: n, marke: '', geschlecht: '', gewicht: '', ak: '', erleger: '', anmerkung: '' });
   });
 
+  // Schalenwild: je Zeile Wildart, Geschlecht, AK und Anzahl
+  document.querySelectorAll('#tj-schalen .tj-stueck').forEach(row => {
+    const d = { ...gemeinsam, marke: '', gewicht: '', erleger: '', anmerkung: '' };
+    ['wildart', 'geschlecht', 'ak'].forEach(f => (d[f] = row.querySelector('.st-' + f).value));
+    d.anzahl = parseInt(row.querySelector('.st-anzahl').value, 10);
+    const fehler = pruefe(d, null, { erlegerPflicht: false, treibjagd: true });
+    if (fehler) throw new Error(fehler);
+    liste.push(d);
+  });
+
   if (!liste.length) throw new Error('Bitte mindestens ein Stück eintragen.');
   // Anmerkung und Foto nur am ersten Eintrag, eindeutige ids für die Sortierung
   liste.forEach((e, i) => { e.id = basis + i; e.photo = null; });
@@ -234,8 +257,11 @@ function treibjagdLesen() {
 }
 
 function zaehlerZeichnen() {
+  // Schalenwild wird nicht gezählt, sondern als eigene Zeilen erfasst (Geschlecht/AK)
   const gruppen = wildartGruppen(typ());
-  $('tj-zaehler').innerHTML = Object.entries(gruppen).map(([g, arten]) => {
+  $('tj-zaehler').innerHTML = Object.entries(gruppen).map(([g, alle]) => {
+    const arten = alle.filter(a => !braucheMarke(a));
+    if (!arten.length) return '';
     return `<div class="tj-gruppe">${esc(g)}</div>` + arten.map(a => {
       const n = zaehler[a] || 0;
       return `<div class="tj-zeile${n ? ' aktiv' : ''}">
@@ -246,8 +272,31 @@ function zaehlerZeichnen() {
       </div>`;
     }).join('');
   }).join('');
-  const summe = Object.values(zaehler).reduce((s, n) => s + n, 0);
+  summeZeigen();
+}
+
+function summeZeigen() {
+  let summe = Object.values(zaehler).reduce((s, n) => s + n, 0);
+  document.querySelectorAll('#tj-schalen .st-anzahl').forEach(i => (summe += parseInt(i.value, 10) || 0));
   $('tj-summe').textContent = summe ? `${summe} Stück gesamt` : '';
+}
+
+function schalenwildZeile() {
+  const arten = wildartenListe(typ()).filter(braucheMarke);
+  const div = document.createElement('div');
+  div.className = 'tj-stueck';
+  div.innerHTML = `
+    <div class="tj-stueck-kopf">
+      <select class="st-wildart" aria-label="Wildart">${optionenHTML(arten, 'Wildart …')}</select>
+      <input type="number" class="st-anzahl" min="1" value="1" inputmode="numeric" aria-label="Anzahl" title="Anzahl" />
+      <button type="button" class="icon-btn" data-entfernen title="Entfernen">✕</button>
+    </div>
+    <div class="form-row">
+      <select class="st-geschlecht" aria-label="Geschlecht">${optionenHTML(GESCHLECHTER, 'Geschlecht …')}</select>
+      <select class="st-ak" aria-label="Altersklasse">${optionenHTML(ALTERSKLASSEN, 'AK …')}</select>
+    </div>`;
+  $('tj-schalen').appendChild(div);
+  summeZeigen();
 }
 
 function formularLeeren() {
@@ -320,6 +369,10 @@ export function bearbeitenOeffnen(docId) {
   $('edit-info').textContent = e.jagdart || '';
   $('edit-info').hidden = !e.jagdart;
   felderAnpassen('edit-');
+  if (e.jagdart === 'Treibjagd' && braucheMarke(e.wildart)) {
+    $('edit-lbl-geschlecht').textContent = 'Geschlecht';
+    $('edit-lbl-ak').textContent = 'Altersklasse (AK)';
+  }
   $('edit-modal').style.display = 'flex';
 }
 
@@ -335,7 +388,7 @@ async function aenderungenSpeichern() {
   EINZEL_FELDER.forEach(f => (d[f] = ($('edit-' + f).value || '').trim()));
   const sammelposten = !$('edit-grp-anzahl').hidden;
   d.anzahl = sammelposten ? parseInt($('edit-anzahl').value, 10) : (e?.anzahl || 1);
-  const fehler = pruefe(d, bearbeiteDocId, { erlegerPflicht: !sammelposten });
+  const fehler = pruefe(d, bearbeiteDocId, { erlegerPflicht: !sammelposten, treibjagd: e?.jagdart === 'Treibjagd' });
   if (fehler) return alert(fehler);
 
   const btn = $('btn-aenderungen-speichern');

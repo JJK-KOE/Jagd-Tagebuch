@@ -105,7 +105,7 @@ function treibjagdHTML(teile) {
   const foto = teile.find(e => e.photo);
   const zeilen = teile.map(e => `
       <div class="tj-liste-zeile">
-        <span><b>${anzahl(e)}×</b> ${esc(e.wildart)}${e.marke ? ` <span class="pill">Nr. ${esc(e.marke)}</span>` : ''}
+        <span><b>${anzahl(e)}×</b> ${esc(e.wildart)}${e.geschlecht ? ` <span class="pill">${esc(e.geschlecht)}</span>` : ''}${e.ak ? ` <span class="pill">AK ${esc(e.ak)}</span>` : ''}${e.marke ? ` <span class="pill">Nr. ${esc(e.marke)}</span>` : ''}
           ${e.erleger ? `<span class="tj-erleger">👤 ${esc(e.erleger)}</span>` : ''}</span>
         ${bearbeitenBtn(e)}
       </div>`).join('');
