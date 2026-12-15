@@ -71,6 +71,11 @@ export async function adminLaden() {
   zeichnen();
 }
 
+function personen(kennung) {
+  const n = nutzer.filter(x => (x.projekte || []).includes(kennung)).length;
+  return n === 1 ? '1 Person' : n + ' Personen';
+}
+
 function zeichnen() {
   $('admin-projekte').innerHTML = projekte.map(p => `
     <div class="list-item">
@@ -81,7 +86,7 @@ function zeichnen() {
       <div class="list-meta">
         <span class="pill blue">${esc(REVIERTYPEN[p.typ]?.name || p.typ)}</span>
         <span class="pill">${esc(p.kennung)}</span>
-        <span class="pill">${nutzer.filter(n => (n.projekte || []).includes(p.kennung)).length} Personen</span>
+        <span class="pill">${personen(p.kennung)}</span>
       </div>
       <div class="list-revier">📍 ${esc(p.reviere.join(', ') || '–')}</div>
     </div>`).join('');

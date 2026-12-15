@@ -48,7 +48,7 @@ jobs:
             local quelle="$1" ziel="$2"
             local v; v="$(git -C "$quelle" rev-parse --short HEAD)"
             mkdir -p "$ziel"
-            rsync -a --exclude '.git' --exclude '.github' "$quelle"/ "$ziel"/
+            cp -a "$quelle"/. "$ziel"/ && rm -rf "$ziel/.git" "$ziel/.github"
             sed -i -E "s#(src|href)=\"((js|css)/[^\"?]+)\"#\1=\"\2?v=$v\"#g" "$ziel/index.html"
             find "$ziel/js" -name '*.js' -exec sed -i -E "s#from '(\./[^'?]+\.js)'#from '\1?v=$v'#g" {} +
             echo "$quelle → $ziel (Commit $v)"
