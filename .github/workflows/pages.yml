@@ -1,0 +1,74 @@
+# ═══════════════════════════════════════════════════════════════
+#  Veröffentlichung auf GitHub Pages
+#   main  → https://jjk-koe.github.io/Jagd-Tagebuch/        (live)
+#   beta  → https://jjk-koe.github.io/Jagd-Tagebuch/beta/   (Testversion)
+#  Läuft bei jedem Push auf main. Pushes auf beta stoßen diesen
+#  Workflow über beta-anstossen.yml an. Baut immer beide Stände.
+# ═══════════════════════════════════════════════════════════════
+name: Pages veröffentlichen
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  bauen:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Live-Stand (main) holen
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: live
+
+      - name: Beta-Stand holen (falls vorhanden)
+        id: beta
+        continue-on-error: true
+        uses: actions/checkout@v4
+        with:
+          ref: beta
+          path: beta
+
+      - name: Seite zusammenbauen
+        run: |
+          set -euo pipefail
+          # Hängt an alle JS/CSS-Verweise ?v=<commit>, damit Browser nach
+          # einem Update sofort die neuen Dateien laden (Cache-Busting).
+          bauen() {
+            local quelle="$1" ziel="$2"
+            local v; v="$(git -C "$quelle" rev-parse --short HEAD)"
+            mkdir -p "$ziel"
+            cp -a "$quelle"/. "$ziel"/ && rm -rf "$ziel/.git" "$ziel/.github"
+            sed -i -E "s#(src|href)=\"((js|css)/[^\"?]+)\"#\1=\"\2?v=$v\"#g" "$ziel/index.html"
+            find "$ziel/js" -name '*.js' -exec sed -i -E "s#from '(\./[^'?]+\.js)'#from '\1?v=$v'#g" {} +
+            echo "$quelle → $ziel (Commit $v)"
+          }
+          bauen live _site
+          if [ -d beta/.git ]; then
+            rm -rf _site/beta
+            bauen beta _site/beta
+          fi
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  veroeffentlichen:
+    needs: bauen
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
