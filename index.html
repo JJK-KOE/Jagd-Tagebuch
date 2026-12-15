@@ -27,6 +27,8 @@
   </form>
 </div>
 
+<div class="beta-banner" id="beta-banner" hidden>BETA-Testversion · gleiche Datenbank wie live – zum Ausprobieren ein Test-Projekt nutzen</div>
+
 <div class="app">
   <!-- ═══ KOPF ═══ -->
   <div class="header">
@@ -52,6 +54,7 @@
     <button class="tab" data-tab="liste" type="button">Strecke</button>
     <button class="tab" data-tab="statistik" type="button">Statistik</button>
     <button class="tab" data-tab="export" type="button">Export</button>
+    <button class="tab" data-tab="admin" type="button" id="tab-btn-admin" hidden>Admin</button>
   </div>
 
   <div class="content">
@@ -61,62 +64,93 @@
       <div class="toast success" id="toast-success"></div>
       <div class="toast error" id="toast-error"></div>
 
+      <!-- Schritt 1: Art der Erfassung (je nach Reviertyp) -->
       <div class="form-group">
-        <label for="wildart">Wildart</label>
-        <select id="wildart"></select>
+        <label id="modus-frage">Art der Erfassung</label>
+        <div class="segmented" id="modus-wahl"></div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="marke">Wildmarkennummer</label>
-          <input type="text" id="marke" placeholder="0000000" maxlength="7" inputmode="numeric" />
-          <div class="field-hint" id="marke-hint">0 / 7 Ziffern</div>
+      <div class="empty klein" id="modus-hinweis">Bitte oben auswählen, um einen Eintrag zu erfassen.</div>
+
+      <div class="erfassen-form" id="erfassen-form" hidden>
+        <!-- Einzelerfassung -->
+        <div class="bereich" id="bereich-einzel">
+          <div class="form-group">
+            <label for="wildart">Wildart</label>
+            <select id="wildart"></select>
+          </div>
+          <div class="form-group" id="grp-marke">
+            <label for="marke">Wildmarkennummer</label>
+            <input type="text" id="marke" placeholder="0000000" maxlength="7" inputmode="numeric" />
+            <div class="field-hint" id="marke-hint">0 / 7 Ziffern</div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="geschlecht" id="lbl-geschlecht">Geschlecht</label>
+              <select id="geschlecht"></select>
+            </div>
+            <div class="form-group">
+              <label for="gewicht" id="lbl-gewicht">Gewicht (kg)</label>
+              <input type="number" id="gewicht" placeholder="0.0" step="0.1" min="0" inputmode="decimal" />
+            </div>
+          </div>
+          <div class="form-group" id="grp-ak">
+            <label for="ak" id="lbl-ak">Altersklasse (AK)</label>
+            <select id="ak"></select>
+          </div>
         </div>
-        <div class="form-group">
-          <label for="geschlecht">Geschlecht</label>
-          <select id="geschlecht"></select>
+
+        <!-- Gemeinsame Angaben (bei Treibjagd oben als Kopf) -->
+        <div class="bereich" id="bereich-gemeinsam">
+          <div class="form-group">
+            <label for="revier">Revier</label>
+            <select id="revier"></select>
+          </div>
+          <div class="form-group" id="grp-erleger">
+            <label for="erleger" id="erleger-label">Erleger (Vor- und Nachname)</label>
+            <input type="text" id="erleger" placeholder="z.B. Max Mustermann" autocomplete="off" />
+            <div class="erleger-suggestions" id="erleger-suggestions"></div>
+          </div>
+          <div class="form-group">
+            <label for="datum">Datum</label>
+            <input type="date" id="datum" />
+          </div>
+        </div>
+
+        <!-- Treibjagd: Sammelerfassung -->
+        <div class="bereich" id="bereich-treib" hidden>
+          <div class="form-group">
+            <label>Schalenwild (mit Geschlecht und AK)</label>
+            <div id="tj-schalen"></div>
+            <button type="button" class="btn-outline" id="btn-tj-schalen">+ Schalenwild</button>
+          </div>
+          <div class="form-group">
+            <label>Weitere Strecke (Stückzahl je Wildart)</label>
+            <div class="tj-zaehler" id="tj-zaehler"></div>
+            <div class="field-hint" id="tj-summe"></div>
+          </div>
+        </div>
+
+        <div class="bereich" id="bereich-abschluss">
+          <div class="form-group">
+            <label for="anmerkung">Anmerkung (optional)</label>
+            <textarea id="anmerkung" placeholder="Besonderheiten, Wildunfall, Standort …"></textarea>
+          </div>
+          <div class="form-group">
+            <label id="foto-label">Foto (optional)</label>
+            <div class="photo-upload-area" id="photo-upload-area">
+              <input type="file" id="photo-input" accept="image/*" />
+              <div class="upload-icon">📷</div>
+              <div class="upload-text">Foto aufnehmen oder aus Bibliothek</div>
+              <div class="upload-sub">Kamera oder Fotobibliothek wählen</div>
+            </div>
+            <div class="photo-preview-wrap" id="photo-preview-wrap">
+              <img id="photo-preview" alt="Foto" />
+              <button class="photo-remove-btn" id="btn-foto-entfernen" type="button">✕ Entfernen</button>
+            </div>
+          </div>
+          <button class="btn-save" id="btn-speichern" type="button">Eintrag speichern</button>
         </div>
       </div>
-      <div class="form-row">
-        <div class="form-group">
-          <label for="gewicht">Gewicht (kg)</label>
-          <input type="number" id="gewicht" placeholder="0.0" step="0.1" min="0" inputmode="decimal" />
-        </div>
-        <div class="form-group">
-          <label for="ak">Altersklasse (AK)</label>
-          <select id="ak"></select>
-        </div>
-      </div>
-      <div class="form-group">
-        <label for="revier">Revier</label>
-        <select id="revier"></select>
-      </div>
-      <div class="form-group">
-        <label for="erleger">Erleger (Vor- und Nachname)</label>
-        <input type="text" id="erleger" placeholder="z.B. Max Mustermann" autocomplete="off" />
-        <div class="erleger-suggestions" id="erleger-suggestions"></div>
-      </div>
-      <div class="form-group">
-        <label for="datum">Datum</label>
-        <input type="date" id="datum" />
-      </div>
-      <div class="form-group">
-        <label for="anmerkung">Anmerkung</label>
-        <textarea id="anmerkung" placeholder="Besonderheiten, Wildunfall, Standort …"></textarea>
-      </div>
-      <div class="form-group">
-        <label>Foto Wildmarke</label>
-        <div class="photo-upload-area" id="photo-upload-area">
-          <input type="file" id="photo-input" accept="image/*" />
-          <div class="upload-icon">📷</div>
-          <div class="upload-text">Foto aufnehmen oder aus Bibliothek</div>
-          <div class="upload-sub">Kamera oder Fotobibliothek wählen</div>
-        </div>
-        <div class="photo-preview-wrap" id="photo-preview-wrap">
-          <img id="photo-preview" alt="Wildmarke Foto" />
-          <button class="photo-remove-btn" id="btn-foto-entfernen" type="button">✕ Entfernen</button>
-        </div>
-      </div>
-      <button class="btn-save" id="btn-speichern" type="button">Eintrag speichern</button>
     </div>
 
     <!-- ═══ STRECKE ═══ -->
@@ -125,6 +159,7 @@
         <select id="filter-wild" aria-label="Wildart filtern"></select>
         <select id="filter-revier" aria-label="Revier filtern"></select>
         <select id="filter-erleger" aria-label="Erleger filtern"></select>
+        <select id="filter-jagdart" aria-label="Jagdart filtern"></select>
       </div>
       <div id="liste-content"></div>
     </div>
@@ -148,6 +183,74 @@
       </div>
     </div>
 
+    <!-- ═══ ADMIN ═══ -->
+    <div class="section" id="tab-admin">
+      <div class="chart-section">
+        <div class="chart-title">Projekte</div>
+        <div id="admin-projekte"></div>
+        <button type="button" class="btn-outline" id="btn-projekt-neu">+ Neues Projekt</button>
+      </div>
+      <div class="chart-section">
+        <div class="chart-title">Freischaltungen</div>
+        <p class="admin-hinweis">Wer welches Projekt sehen darf. Den Login selbst (E-Mail + Startpasswort)
+          legst du vorher in der Firebase-Konsole unter <b>Authentication</b> an.</p>
+        <div id="admin-nutzer"></div>
+        <button type="button" class="btn-outline" id="btn-nutzer-neu">+ Person freischalten</button>
+      </div>
+    </div>
+
+  </div>
+
+  <footer class="app-fuss">
+    <span id="app-version"></span>
+    <a href="https://github.com/JJK-KOE/Jagd-Tagebuch/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Änderungen</a>
+  </footer>
+</div>
+
+<!-- ═══ PROJEKT-FENSTER (Admin) ═══ -->
+<div class="modal-overlay" id="projekt-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title" id="projekt-modal-titel">Projekt</span>
+      <button class="modal-close" id="btn-projekt-schliessen" type="button">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="pj-name">Name</label>
+      <input type="text" id="pj-name" placeholder="z. B. Musterdorf" />
+    </div>
+    <div class="form-group">
+      <label for="pj-kennung">Kennung (intern, nicht änderbar)</label>
+      <input type="text" id="pj-kennung" placeholder="musterdorf" autocomplete="off" />
+      <div class="field-hint">Nur Kleinbuchstaben und Ziffern. Daten liegen unter „<span id="pj-sammlung">…</span>“.</div>
+    </div>
+    <div class="form-group">
+      <label for="pj-typ">Reviertyp</label>
+      <select id="pj-typ"></select>
+    </div>
+    <div class="form-group">
+      <label for="pj-reviere">Reviere (eins pro Zeile)</label>
+      <textarea id="pj-reviere" placeholder="Revier A&#10;Revier B"></textarea>
+    </div>
+    <button class="btn-save" id="btn-projekt-speichern" type="button">Projekt speichern</button>
+  </div>
+</div>
+
+<!-- ═══ FREISCHALTUNG-FENSTER (Admin) ═══ -->
+<div class="modal-overlay" id="nutzer-modal">
+  <div class="modal">
+    <div class="modal-header">
+      <span class="modal-title">Freischaltung</span>
+      <button class="modal-close" id="btn-nutzer-schliessen" type="button">✕</button>
+    </div>
+    <div class="form-group">
+      <label for="nz-email">E-Mail</label>
+      <input type="email" id="nz-email" placeholder="name@beispiel.de" autocomplete="off" />
+    </div>
+    <div class="form-group">
+      <label>Projekte</label>
+      <div class="check-liste" id="nz-projekte"></div>
+    </div>
+    <button class="btn-save" id="btn-nutzer-speichern" type="button">Speichern</button>
   </div>
 </div>
 
@@ -158,36 +261,39 @@
       <span class="modal-title">Eintrag bearbeiten</span>
       <button class="modal-close" id="btn-modal-schliessen" type="button">✕</button>
     </div>
+    <div class="field-hint edit-info" id="edit-info" hidden></div>
     <div class="form-group">
       <label for="edit-wildart">Wildart</label>
       <select id="edit-wildart"></select>
     </div>
-    <div class="form-row">
-      <div class="form-group">
-        <label for="edit-marke">Wildmarkennummer</label>
-        <input type="text" id="edit-marke" placeholder="0000000" maxlength="7" inputmode="numeric" />
-      </div>
-      <div class="form-group">
-        <label for="edit-geschlecht">Geschlecht</label>
-        <select id="edit-geschlecht"></select>
-      </div>
+    <div class="form-group" id="edit-grp-anzahl" hidden>
+      <label for="edit-anzahl">Stückzahl</label>
+      <input type="number" id="edit-anzahl" min="1" step="1" inputmode="numeric" />
+    </div>
+    <div class="form-group" id="edit-grp-marke">
+      <label for="edit-marke">Wildmarkennummer</label>
+      <input type="text" id="edit-marke" placeholder="0000000" maxlength="7" inputmode="numeric" />
     </div>
     <div class="form-row">
       <div class="form-group">
-        <label for="edit-gewicht">Gewicht (kg)</label>
-        <input type="number" id="edit-gewicht" placeholder="0.0" step="0.1" min="0" inputmode="decimal" />
+        <label for="edit-geschlecht" id="edit-lbl-geschlecht">Geschlecht</label>
+        <select id="edit-geschlecht"></select>
       </div>
       <div class="form-group">
-        <label for="edit-ak">Altersklasse (AK)</label>
-        <select id="edit-ak"></select>
+        <label for="edit-gewicht" id="edit-lbl-gewicht">Gewicht (kg)</label>
+        <input type="number" id="edit-gewicht" placeholder="0.0" step="0.1" min="0" inputmode="decimal" />
       </div>
+    </div>
+    <div class="form-group" id="edit-grp-ak">
+      <label for="edit-ak" id="edit-lbl-ak">Altersklasse (AK)</label>
+      <select id="edit-ak"></select>
     </div>
     <div class="form-group">
       <label for="edit-revier">Revier</label>
       <select id="edit-revier"></select>
     </div>
     <div class="form-group">
-      <label for="edit-erleger">Erleger</label>
+      <label for="edit-erleger" id="edit-lbl-erleger">Erleger</label>
       <input type="text" id="edit-erleger" placeholder="Vor- und Nachname" />
     </div>
     <div class="form-group">

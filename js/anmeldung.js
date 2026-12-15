@@ -1,8 +1,9 @@
 // ═══════════════════════════════════════════════════════════════
 //  ANMELDUNG – Login, Passwort vergessen, Abmelden
-//  Zugänge werden in der Firebase-Konsole angelegt (Selbstregistrierung ist aus).
+//  Zugänge werden in der Firebase-Konsole angelegt (Selbstregistrierung ist aus),
+//  Projekte werden im Admin-Tab freigeschaltet.
 // ═══════════════════════════════════════════════════════════════
-import { auth, ladeFreigaben } from './daten.js';
+import { auth, ladeProfil } from './daten.js';
 import { $ } from './oberflaeche.js';
 
 function meldung(text, typ) {
@@ -10,7 +11,7 @@ function meldung(text, typ) {
   $('login-msg').textContent = text || '';
 }
 
-// onAngemeldet(email, projekte) und onAbgemeldet() kommen aus main.js
+// onAngemeldet(email, profil) und onAbgemeldet() kommen aus main.js
 export function anmeldungEinrichten({ onAngemeldet, onAbgemeldet }) {
   $('login-form').addEventListener('submit', anmelden);
   $('btn-passwort-vergessen').addEventListener('click', passwortVergessen);
@@ -22,14 +23,14 @@ export function anmeldungEinrichten({ onAngemeldet, onAbgemeldet }) {
       onAbgemeldet();
       return;
     }
-    const projekte = await ladeFreigaben(user.email);
-    if (!projekte.length) {
+    const profil = await ladeProfil(user.email);
+    if (!Object.keys(profil.projekte).length && !profil.istAdmin) {
       meldung(`Für ${user.email} ist noch kein Projekt freigeschaltet. Bitte bei Jakob melden.`, 'err');
       auth.signOut();
       return;
     }
     $('login-overlay').hidden = true;
-    onAngemeldet(user.email, projekte);
+    onAngemeldet(user.email, profil);
   });
 }
 

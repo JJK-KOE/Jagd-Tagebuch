@@ -1,6 +1,8 @@
 // ═══════════════════════════════════════════════════════════════
 //  ZENTRALE EINSTELLUNGEN
-//  Neue Reviere, Projekte oder Auswahlwerte werden NUR hier gepflegt.
+//  Wildarten und Reviertypen werden hier gepflegt.
+//  Projekte legt ein Admin in der App an (Tab „Admin“); die beiden
+//  ältesten Projekte stehen zusätzlich hier als feste Grundlage.
 // ═══════════════════════════════════════════════════════════════
 
 // Verbindung zum Firebase-Projekt "jagd-tagebuch".
@@ -15,27 +17,76 @@ export const FIREBASE_CONFIG = {
   appId: '1:797083613111:web:f607fd434fe0f946a91a32',
 };
 
-// Projekte (getrennte Datenbestände).
-//  - Schlüssel (z. B. "gnoien") = Kennung in Firestore users/{email}.projekte
-//  - prefix = Vorsatz für die Sammlungsnamen (Kavelstorf nutzt die alten Namen ohne Vorsatz)
-//  - Neues Projekt: hier eintragen UND in firebase/firestore.rules freigeben.
-export const PROJEKTE = {
+// Feste Projekte (bestehen seit v1). Werte können im Admin-Tab überschrieben
+// werden (Name, Reviere …) – die Sammlungsnamen (prefix) bleiben immer gleich.
+//  - Kavelstorf nutzt die alten Sammlungen "entries"/"seasons" ohne Vorsatz
+//    → NICHT ändern, sonst findet das Streckenlisten-Import-Skript nichts mehr.
+//  - Neue Projekte (aus dem Admin-Tab) bekommen automatisch "<kennung>_".
+export const FESTE_PROJEKTE = {
   kavelstorf: {
     name: 'Kavelstorf',
     titel: 'Strecke Kavelstorf',
+    typ: 'hochwild',
     prefix: '',
     reviere: ['GJB Kavelstorf III', 'Jahning'],
   },
   gnoien: {
     name: 'Gnoien',
     titel: 'Strecke Gnoien',
+    typ: 'hochwild',
     prefix: 'gnoien_',
     reviere: ['Gnoien'],
   },
 };
 
-// Auswahlwerte für Erfassen und Bearbeiten
-export const WILDARTEN = ['Schwarzwild', 'Rotwild', 'Rehwild'];
+// Schalenwild. Im HOCHWILDrevier gilt dafür Wildmarkenpflicht (Wildmarke,
+// Geschlecht, Gewicht, Altersklasse Pflicht). Im Niederwildrevier gibt es keine
+// Wildmarken; dort ist bei Schalenwild nur die Altersklasse (optional) zusätzlich.
+export const MARKENPFLICHT = ['Rotwild', 'Damwild', 'Schwarzwild', 'Rehwild'];
+export const braucheMarke = wildart => MARKENPFLICHT.includes(wildart);
+
+// Reviertypen und ihre Erfassungsarten.
+//  modi: Auswahl, die vor jeder Eintragung erscheint
+//  gruppen: Wildarten je Gruppe (Reihenfolge = Reihenfolge in der Auswahl)
+export const REVIERTYPEN = {
+  hochwild: {
+    name: 'Hochwildrevier',
+    modi: {
+      mitMarke: { name: 'Mit Wildmarke', gruppen: { Schalenwild: ['Rotwild', 'Damwild', 'Schwarzwild', 'Rehwild'] } },
+      ohneMarke: { name: 'Ohne Wildmarke', gruppen: { Raubwild: ['Fuchs', 'Waschbär', 'Marderhund', 'Dachs'] } },
+    },
+  },
+  niederwild: {
+    name: 'Niederwildrevier',
+    modi: {
+      ansitz: { name: 'Ansitz', jagdart: 'Ansitz' },
+      treibjagd: { name: 'Treibjagd', jagdart: 'Treibjagd', sammel: true },
+    },
+    gruppen: {
+      'Schalenwild': ['Rehwild', 'Schwarzwild', 'Damwild'],
+      'Haarwild': ['Feldhase', 'Kaninchen'],
+      'Federwild': ['Fasan', 'Taube', 'Krähe', 'Stockente', 'Graugans'],
+      'Raubwild': ['Fuchs', 'Waschbär', 'Marderhund', 'Dachs', 'Marder', 'Iltis', 'Mink'],
+      'Sonstiges': ['Nutria'],
+    },
+  },
+};
+
+// Wildarten-Gruppen für einen Reviertyp und Modus (Modus optional)
+export function wildartGruppen(typ, modus) {
+  const t = REVIERTYPEN[typ] || REVIERTYPEN.hochwild;
+  if (modus && t.modi[modus] && t.modi[modus].gruppen) return t.modi[modus].gruppen;
+  if (t.gruppen) return t.gruppen;
+  // alle Modi zusammen (z. B. fürs Bearbeiten)
+  const alle = {};
+  Object.values(t.modi).forEach(m => Object.entries(m.gruppen || {}).forEach(([g, arten]) => {
+    alle[g] = [...(alle[g] || []), ...arten];
+  }));
+  return alle;
+}
+export const wildartenListe = (typ, modus) => Object.values(wildartGruppen(typ, modus)).flat();
+
+// Auswahlwerte
 export const GESCHLECHTER = ['Männlich', 'Weiblich'];
 export const ALTERSKLASSEN = ['0', '1', '2', '3', '4'];
 

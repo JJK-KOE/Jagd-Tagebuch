@@ -1,14 +1,18 @@
 // ═══════════════════════════════════════════════════════════════
-//  STATISTIK – Gesamtstrecke, Wildart × Revier und pro Erleger
+//  STATISTIK – Gesamtstrecke, Wildart × Revier, Jagdart und pro Erleger
+//  Gezählt wird in Stück (Treibjagd-Sammelposten zählen mit ihrer Stückzahl).
 // ═══════════════════════════════════════════════════════════════
 import { zustand } from './daten.js';
 import { eintraegeDerSaison } from './saison.js';
+import { anzahl } from './strecke.js';
 import { $, esc, eindeutig } from './oberflaeche.js';
 
-// Zählt, wie oft jeder Wert eines Feldes vorkommt → [[wert, anzahl], …] absteigend
+const summe = liste => liste.reduce((s, e) => s + anzahl(e), 0);
+
+// Stück je Wert eines Feldes → [[wert, stück], …] absteigend
 function zaehle(liste, feld) {
   const z = {};
-  liste.forEach(e => { if (e[feld]) z[e[feld]] = (z[e[feld]] || 0) + 1; });
+  liste.forEach(e => { if (e[feld]) z[e[feld]] = (z[e[feld]] || 0) + anzahl(e); });
   return Object.entries(z).sort((a, b) => b[1] - a[1]);
 }
 
@@ -23,9 +27,9 @@ function balken(paare) {
     </div>`).join('');
 }
 
-const block = (titel, anzahl, inhalt) => `
+const block = (titel, n, inhalt) => `
   <div class="sub-section">
-    <div class="sub-title">${titel} <span class="sub-count">— ${anzahl} gesamt</span></div>
+    <div class="sub-title">${titel} <span class="sub-count">— ${n} gesamt</span></div>
     ${inhalt}
   </div>`;
 
@@ -37,29 +41,38 @@ export function statistikZeichnen() {
     return;
   }
 
-  const proWildart = eindeutig(eintraege, 'wildart').map(w => {
-    const teil = eintraege.filter(e => e.wildart === w);
-    return block(esc(w), teil.length, balken(zaehle(teil, 'revier')));
-  }).join('');
+  const proWildart = zaehle(eintraege, 'wildart').map(([w, n]) =>
+    block(esc(w), n, balken(zaehle(eintraege.filter(e => e.wildart === w), 'revier')))).join('');
 
   const proErleger = eindeutig(eintraege, 'erleger').map(name => {
     const teil = eintraege.filter(e => e.erleger === name);
-    return block('👤 ' + esc(name), teil.length, balken(zaehle(teil, 'wildart')));
+    return block('👤 ' + esc(name), summe(teil), balken(zaehle(teil, 'wildart')));
   }).join('');
+
+  const jagdarten = zaehle(eintraege, 'jagdart');
+  const treibjagden = new Set(eintraege.map(e => e.treibjagdId).filter(Boolean)).size;
 
   el.innerHTML = `
     <div class="stats-grid">
-      <div class="stat-card stat-card-breit">
+      <div class="stat-card${treibjagden ? '' : ' stat-card-breit'}">
         <div class="stat-label">Gesamtstrecke Saison ${esc(zustand.saison)}</div>
-        <div class="stat-value">${eintraege.length}</div>
+        <div class="stat-value">${summe(eintraege)}</div>
       </div>
+      ${treibjagden ? `<div class="stat-card">
+        <div class="stat-label">Treibjagden</div>
+        <div class="stat-value">${treibjagden}</div>
+      </div>` : ''}
     </div>
     <div class="chart-section">
       <div class="chart-title">Strecke nach Wildart & Revier</div>
       ${proWildart}
     </div>
+    ${jagdarten.length ? `<div class="chart-section">
+      <div class="chart-title">Strecke nach Jagdart</div>
+      ${balken(jagdarten)}
+    </div>` : ''}
     <div class="chart-section">
       <div class="chart-title">Statistik pro Erleger</div>
-      ${proErleger}
+      ${proErleger || '<div class="empty klein">Keine Einzelerleger erfasst.</div>'}
     </div>`;
 }
